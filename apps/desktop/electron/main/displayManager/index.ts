@@ -4,6 +4,7 @@ import { is } from '@electron-toolkit/utils'
 import log from 'electron-log'
 import { ThemeWithMedia } from '@ecclesia/api/src/controllers/themes/themes.dto'
 import { StageScreenConfigUpdate } from './displayType'
+import { getMainWindow } from '../windowManager'
 
 const liveScreensByDisplayId = new Map<number, BrowserWindow>()
 const stageScreensByDisplayId = new Map<number, BrowserWindow>()
@@ -377,22 +378,20 @@ export function initializeDisplayManager() {
   // Cierra todas las ventanas live y stage y notifica a la ventana principal
   // Invocado desde LiveScreen via F7 o desde cualquier ventana via closeAllScreens API
   // Handler para abrir la ventana de gestión de pantallas
-  ipcMain.handle('show-new-display-connected', (event) => {
-    const callerWindow = BrowserWindow.fromWebContents(event.sender)
-    if (callerWindow) {
-      callerWindow.webContents.send('open-new-display-connected')
+  // La gestion de pantallas SOLO se abre en la ventana principal, venga de donde venga
+  // la peticion (live-screen, stage-screen, editores, ajustes...).
+  ipcMain.handle('show-new-display-connected', () => {
+    const mainWindow = getMainWindow()
+    if (!mainWindow) {
+      log.warn('show-new-display-connected: ventana principal no disponible, se ignora')
       return
     }
 
-    // Fallback defensivo: usa una ventana no-live si existe.
-    const targetWindow = BrowserWindow.getAllWindows().find(
-      (win) =>
-        !win.webContents.getURL().includes('/live-screen/') &&
-        !win.webContents.getURL().includes('/stage-screen/')
-    )
-    if (targetWindow) {
-      targetWindow.webContents.send('open-new-display-connected')
+    if (mainWindow.isMinimized()) {
+      mainWindow.restore()
     }
-    return
+    mainWindow.show()
+    mainWindow.focus()
+    mainWindow.webContents.send('open-new-display-connected')
   })
 }

@@ -16,6 +16,14 @@ export type IDisplaysContext = {
 }
 const DisplaysContext = createContext({} as IDisplaysContext)
 
+// La ventana principal es la unica que carga la ruta raiz ('' o '#/'); el resto de
+// ventanas (live-screen, stage-screen, editores, ajustes...) siempre llevan hash.
+// La gestion de pantallas solo debe vivir ahi.
+const isMainWindow = (): boolean => {
+  const route = window.location.hash.replace(/^#/, '')
+  return route === '' || route === '/'
+}
+
 export const DisplaysProvider = ({ children }: PropsWithChildren) => {
   const [openNewDisplay, setOpenNewDisplay] = useState(false)
   const [displays, setDisplays] = useState<DisplayWithUsage[]>([])
@@ -31,9 +39,9 @@ export const DisplaysProvider = ({ children }: PropsWithChildren) => {
       const screenInUse = displayInfo.filter((display) =>
         savedDisplays.find((sd) => sd.screenId === display.id)
       )
-      if (screenInUse.length !== displayInfo.length) {
+      if (screenInUse.length !== displayInfo.length && isMainWindow()) {
         console.log('Some displays are not configured in selected screens')
-        // Abrir ventana de gestión de displays desde el context
+        // Abrir la gestión de displays (el main la dirige a la ventana principal)
         window.displayAPI.showNewDisplayConnected()
       }
       const liveScreens: DisplayWithUsage[] = screenInUse
@@ -85,7 +93,11 @@ export const DisplaysProvider = ({ children }: PropsWithChildren) => {
     fetchDisplays()
   }
   useEffect(() => {
-    // Listener para abrir el dialog manualmente desde Electron
+    // Listener para abrir el dialog manualmente desde Electron.
+    // Solo la ventana principal lo monta: en live-screen/stage-screen el diálogo
+    // taparía la proyección.
+    if (!isMainWindow()) return
+
     const unsub = window.electron.ipcRenderer.on('open-new-display-connected', () => {
       setOpenNewDisplay(true)
     })
@@ -96,11 +108,13 @@ export const DisplaysProvider = ({ children }: PropsWithChildren) => {
 
   return (
     <DisplaysContext.Provider value={{ displays, refresh, mainDisplay }}>
-      <NewDisplayConected
-        open={openNewDisplay}
-        onOpenChange={setOpenNewDisplay}
-        onSaved={fetchDisplays}
-      />
+      {isMainWindow() && (
+        <NewDisplayConected
+          open={openNewDisplay}
+          onOpenChange={setOpenNewDisplay}
+          onSaved={fetchDisplays}
+        />
+      )}
       {children}
     </DisplaysContext.Provider>
   )

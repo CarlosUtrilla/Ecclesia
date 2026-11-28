@@ -334,7 +334,7 @@ funcionaban con el panel enfocado): esas dos teclas pertenecen ahora al apuntado
 - Detecta pantallas con `screen.getAllDisplays()`.
 - Guarda configuracion en `SelectedScreens`.
 - Emite `display-update` cuando hay cambios.
-- `show-new-display-connected` responde a la ventana invocante para evitar overlays en `live-screen`.
+- `show-new-display-connected` siempre dirige la gestion de pantallas a la ventana principal (`getMainWindow()`), venga de donde venga la peticion, y la enfoca. El renderer refuerza la regla: `DisplaysProvider` solo monta el dialogo y solo auto-dispara la apertura cuando la ruta es la raiz (`isMainWindow()`), asi no aparece en `live-screen`, `stage-screen` ni en editores.
 - Gestiona ventanas de live y stage:
   - `showLiveScreen(displayId)`
   - `closeLiveScreen(windowId)`
