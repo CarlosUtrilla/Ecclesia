@@ -3,6 +3,8 @@ import useRemoteVideoSync from '../useRemoteVideoSync'
 
 type LiveMediaAction = 'play' | 'pause' | 'seek' | 'restart'
 
+const PROGRESS_TICK_MS = 200
+
 type SendLiveMediaState = (payload: {
   action: LiveMediaAction
   time: number
@@ -49,12 +51,6 @@ export default function usePresentationVideoController({
     setCurrentTime(0)
     setDuration(activeVideoDurationHint)
 
-    const localVideo = controllerVideoRef.current
-    if (localVideo) {
-      localVideo.pause()
-      localVideo.currentTime = 0
-    }
-
     if (!liveScreensReady) return
 
     let retryTimeouts: number[] = []
@@ -75,13 +71,6 @@ export default function usePresentationVideoController({
     if (activeSlideHasVideo) {
       if (activeSlideVideoBehavior === 'auto') {
         setIsPlaying(true)
-        if (localVideo) {
-          localVideo.currentTime = 0
-          localVideo.play().catch(() => {
-            // noop: puede fallar temporalmente por política de autoplay
-          })
-        }
-
         // Reintentos cortos para cubrir desmontaje/montaje al cambiar de slide.
         queueSyncPlay()
       } else {
@@ -124,27 +113,48 @@ export default function usePresentationVideoController({
     return () => window.clearInterval(pollInterval)
   }, [activeVideoUrl, controllerVideoRef, duration])
 
+  // El progreso se lleva con un reloj propio en vez de reproducir el <video> oculto del
+  // controlador. Ese elemento mide 1x1 px, pero Chromium lo decodifica a resolucion
+  // completa igual: con un video pesado la ventana del operador y la de proyeccion
+  // decodificaban el mismo archivo a la vez y la proyeccion perdia frames (el video "se
+  // trababa"). Ahora el elemento solo sirve para leer la duracion (`preload="metadata"`).
+  useEffect(() => {
+    if (!isPlaying || !activeSlideHasVideo) return
+
+    let lastTick = performance.now()
+    const intervalId = window.setInterval(() => {
+      const now = performance.now()
+      const elapsedSeconds = (now - lastTick) / 1000
+      lastTick = now
+
+      setCurrentTime((previous) => {
+        const next = previous + elapsedSeconds
+        if (duration <= 0 || next < duration) return next
+        return activeSlideVideoLoop ? next % duration : duration
+      })
+    }, PROGRESS_TICK_MS)
+
+    return () => window.clearInterval(intervalId)
+  }, [activeSlideHasVideo, activeSlideVideoLoop, duration, isPlaying])
+
+  useEffect(() => {
+    if (activeSlideVideoLoop || duration <= 0) return
+    if (currentTime < duration) return
+
+    setIsPlaying(false)
+  }, [activeSlideVideoLoop, currentTime, duration])
+
   const handlePlay = () => {
-    controllerVideoRef.current?.play().catch(() => {
-      // noop: el controlador local puede no iniciar por autoplay policy
-    })
     setIsPlaying(true)
     sendLiveMediaStateRef.current({ action: 'play', time: currentTime, path: activeVideoPath ?? undefined })
   }
 
   const handlePause = () => {
-    controllerVideoRef.current?.pause()
     setIsPlaying(false)
     sendLiveMediaStateRef.current({ action: 'pause', time: currentTime, path: activeVideoPath ?? undefined })
   }
 
   const handleRestart = () => {
-    if (controllerVideoRef.current) {
-      controllerVideoRef.current.currentTime = 0
-      controllerVideoRef.current.play().catch(() => {
-        // noop
-      })
-    }
     setIsPlaying(true)
     setCurrentTime(0)
     sendLiveMediaStateRef.current({ action: 'restart', time: 0, path: activeVideoPath ?? undefined })
@@ -152,52 +162,17 @@ export default function usePresentationVideoController({
 
   const handleSeek = (time: number) => {
     const nextTime = Math.max(0, Math.min(time, duration || time))
-    if (controllerVideoRef.current) {
-      controllerVideoRef.current.currentTime = nextTime
-    }
     setCurrentTime(nextTime)
     sendLiveMediaStateRef.current({ action: 'seek', time: nextTime, path: activeVideoPath ?? undefined })
   }
 
   const handleVolumeChange = (nextVolume: number) => {
-    if (controllerVideoRef.current) {
-      controllerVideoRef.current.volume = nextVolume
-    }
     setVolume(nextVolume)
-  }
-
-  const handleControllerTimeUpdate = () => {
-    const localVideo = controllerVideoRef.current
-    if (!localVideo) return
-    setCurrentTime(localVideo.currentTime)
-  }
-
-  const handleControllerEnded = () => {
-    if (activeSlideVideoLoop) {
-      setCurrentTime(0)
-      setIsPlaying(true)
-      return
-    }
-
-    setIsPlaying(false)
-    setCurrentTime(duration)
-  }
-
-  const handleHiddenVideoPlay = () => {
-    setIsPlaying(true)
-  }
-
-  const handleHiddenVideoPause = () => {
-    setIsPlaying(false)
   }
 
   const handleHiddenVideoLoadedMetadata = (event: SyntheticEvent<HTMLVideoElement>) => {
     const nextDuration = event.currentTarget.duration
-    const safeDuration = Number.isFinite(nextDuration) ? nextDuration : 0
-    setDuration(safeDuration)
-    if (controllerVideoRef.current) {
-      controllerVideoRef.current.volume = volume
-    }
+    setDuration(Number.isFinite(nextDuration) ? nextDuration : 0)
   }
 
   const handleHiddenVideoDurationChange = (event: SyntheticEvent<HTMLVideoElement>) => {
@@ -205,10 +180,6 @@ export default function usePresentationVideoController({
     if (Number.isFinite(nextDuration) && nextDuration > 0) {
       setDuration(nextDuration)
     }
-  }
-
-  const handleHiddenVideoVolumeChange = (event: SyntheticEvent<HTMLVideoElement>) => {
-    setVolume(event.currentTarget.volume)
   }
 
   const { state: playback, handlers: playbackHandlers } = useRemoteVideoSync({
@@ -234,12 +205,7 @@ export default function usePresentationVideoController({
     handleRestart: playbackHandlers.restart,
     handleSeek: playbackHandlers.seek,
     handleVolumeChange: playbackHandlers.volumeChange,
-    handleControllerTimeUpdate,
-    handleControllerEnded,
-    handleHiddenVideoPlay,
-    handleHiddenVideoPause,
     handleHiddenVideoLoadedMetadata,
-    handleHiddenVideoDurationChange,
-    handleHiddenVideoVolumeChange
+    handleHiddenVideoDurationChange
   }
 }

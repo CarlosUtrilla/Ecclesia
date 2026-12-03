@@ -225,13 +225,8 @@ export default function RenderPresentationLiveController({ data }: Props) {
     handleRestart,
     handleSeek,
     handleVolumeChange,
-    handleControllerTimeUpdate,
-    handleControllerEnded,
-    handleHiddenVideoPlay,
-    handleHiddenVideoPause,
     handleHiddenVideoLoadedMetadata,
-    handleHiddenVideoDurationChange,
-    handleHiddenVideoVolumeChange
+    handleHiddenVideoDurationChange
   } = usePresentationVideoController({
     controllerVideoRef,
     sendLiveMediaState,
@@ -362,11 +357,6 @@ export default function RenderPresentationLiveController({ data }: Props) {
         controllerVideoRef={controllerVideoRef}
         onHiddenVideoLoadedMetadata={handleHiddenVideoLoadedMetadata}
         onHiddenVideoDurationChange={handleHiddenVideoDurationChange}
-        onControllerTimeUpdate={handleControllerTimeUpdate}
-        onControllerEnded={handleControllerEnded}
-        onHiddenVideoPlay={handleHiddenVideoPlay}
-        onHiddenVideoPause={handleHiddenVideoPause}
-        onHiddenVideoVolumeChange={handleHiddenVideoVolumeChange}
       />
     </div>
   )

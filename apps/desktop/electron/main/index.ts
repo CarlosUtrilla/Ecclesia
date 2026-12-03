@@ -110,6 +110,12 @@ async function clearPersistedStageTimersOnShutdown() {
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
+// Perfil aislado (solo para pruebas): con ECCLESIA_PROFILE_DIR, userData y la base de
+// datos viven en esa carpeta, también en desarrollo, donde la DB suele ser la del repo.
+// Sirve para probar el sync con otra cuenta de Drive sin tocar los datos reales.
+const profileDir = process.env['ECCLESIA_PROFILE_DIR']
+if (profileDir) app.setPath('userData', profileDir)
+
 // Ruta del log de crashes antes de `whenReady`: los fallos de arranque también van a userData.
 // `crashLogger` registra los handlers globales (uncaughtException/unhandledRejection).
 setCrashLogPath(require('path').join(app.getPath('userData'), 'ecclesia-crash.log'))
@@ -155,6 +161,7 @@ app.whenReady().then(async () => {
   const config = {
     isDev,
     userDataPath: app.getPath('userData'),
+    dbPath: profileDir ? join(profileDir, 'dev.db') : undefined,
     resourcesPath: process.resourcesPath || path.join(app.getAppPath(), '..'),
     cwd: process.cwd()
   }

@@ -466,7 +466,10 @@ export const createTextSlide = (themeId?: number | null) => ({
   themeId: themeId ?? null,
   transitionSettings: defaultTransitionSettingsString,
   videoLoop: false,
-  videoLiveBehavior: 'manual' as const,
+  // Las diapositivas nuevas nacen en inicio automático: es lo que se espera al
+  // añadir un video. Las ya guardadas sin el campo siguen cayendo en `manual`
+  // por los fallbacks de `presentationEditor` y del backend.
+  videoLiveBehavior: 'auto' as const,
   text: '',
   items: [],
   textStyle: { ...baseTextStyle }
@@ -478,7 +481,7 @@ export const createMediaSlide = (mediaId?: number, themeId?: number | null) => (
   themeId: themeId ?? null,
   transitionSettings: defaultTransitionSettingsString,
   videoLoop: false,
-  videoLiveBehavior: 'manual' as const,
+  videoLiveBehavior: 'auto' as const,
   text: '',
   mediaId,
   items: [

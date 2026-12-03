@@ -18,6 +18,8 @@ export type DatabaseConfig = {
   userDataPath?: string
   resourcesPath?: string
   cwd: string
+  /** Ruta explícita de la DB (perfil aislado de pruebas); si no, la de dev o userData. */
+  dbPath?: string
 }
 
 function getDefaultDatabaseConfig(cwd?: string): DatabaseConfig {
@@ -524,9 +526,11 @@ async function initializeDatabase(config: DatabaseConfig) {
     const resolvedUserDataPath = config.userDataPath ?? path.join(os.homedir(), '.ecclesia')
     const resolvedResourcesPath = config.resourcesPath ?? config.cwd
     log.info('Eviroment is dev:', isDev)
-    const destDbPath = isDev
-      ? path.resolve(config.cwd, '..', 'api', 'prisma', 'dev.db')
-      : path.join(resolvedUserDataPath, 'dev.db')
+    const destDbPath =
+      config.dbPath ??
+      (isDev
+        ? path.resolve(config.cwd, '..', 'api', 'prisma', 'dev.db')
+        : path.join(resolvedUserDataPath, 'dev.db'))
 
     let wasJustCreated = false
 

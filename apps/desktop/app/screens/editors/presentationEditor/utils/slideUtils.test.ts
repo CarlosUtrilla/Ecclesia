@@ -81,18 +81,18 @@ describe('shape styles', () => {
 })
 
 describe('slide factories', () => {
-  it('deberia crear slides de video sin repetición por defecto', () => {
+  it('deberia crear slides de video sin repetición y en inicio automatico por defecto', () => {
     const mediaSlide = createMediaSlide(15)
 
     expect(mediaSlide.videoLoop).toBe(false)
-    expect(mediaSlide.videoLiveBehavior).toBe('manual')
+    expect(mediaSlide.videoLiveBehavior).toBe('auto')
   })
 
-  it('deberia permitir configurar inicio automatico para flujos especificos como Canva', () => {
-    const manualSlide = createMediaSlide(15)
-    const autoSlide = withVideoLiveBehavior(manualSlide, 'auto')
+  it('deberia permitir forzar el comportamiento de reproduccion en vivo', () => {
+    const autoSlide = createMediaSlide(15)
+    const manualSlide = withVideoLiveBehavior(autoSlide, 'manual')
 
-    expect(manualSlide.videoLiveBehavior).toBe('manual')
     expect(autoSlide.videoLiveBehavior).toBe('auto')
+    expect(manualSlide.videoLiveBehavior).toBe('manual')
   })
 })

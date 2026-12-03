@@ -40,6 +40,9 @@ const LAYER_CONTAINER_STYLE_KEYS = new Set([
 const PLAY_RETRY_INTERVAL_MS = 150
 const PLAY_RETRY_WINDOW_MS = 3000
 const FIRST_FRAME_REVEAL_TIME = 0.05
+// Margen por debajo del cual un `seek` del controlador se considera ruido de
+// sincronizacion y no un salto pedido por el operador.
+const SEEK_SYNC_TOLERANCE = 0.3
 
 const TYPOGRAPHY_SCALE_Y_KEYS = ['fontSize', 'lineHeight'] as const
 const TYPOGRAPHY_SCALE_X_KEYS = ['letterSpacing', 'wordSpacing'] as const
@@ -349,7 +352,14 @@ function LiveSyncedLayerVideo({
       }
 
       if (state.action === 'seek') {
-        video.currentTime = state.time
+        // El controlador manda `seek 0` + `play 0` juntos al entrar en una diapositiva
+        // automatica, y ese `seek` suele llegar cuando el video ya arranco solo por
+        // `autoPlay`. Escribir `currentTime` aborta la reproduccion en curso y obliga a
+        // Chromium a rebuscar en un buffer que todavia se esta llenando: se ve como un
+        // tiron o un video que se queda congelado. Solo se obedece si es un salto real.
+        if (Math.abs(video.currentTime - state.time) > SEEK_SYNC_TOLERANCE) {
+          video.currentTime = state.time
+        }
         return
       }
 

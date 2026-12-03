@@ -36,11 +36,6 @@ type Props = {
   controllerVideoRef: RefObject<HTMLVideoElement | null>
   onHiddenVideoLoadedMetadata: (event: SyntheticEvent<HTMLVideoElement>) => void
   onHiddenVideoDurationChange: (event: SyntheticEvent<HTMLVideoElement>) => void
-  onControllerTimeUpdate: () => void
-  onControllerEnded: () => void
-  onHiddenVideoPlay: () => void
-  onHiddenVideoPause: () => void
-  onHiddenVideoVolumeChange: (event: SyntheticEvent<HTMLVideoElement>) => void
 }
 
 export default function PresentationControllerFooter({
@@ -70,12 +65,7 @@ export default function PresentationControllerFooter({
   activeSlideVideoLoop,
   controllerVideoRef,
   onHiddenVideoLoadedMetadata,
-  onHiddenVideoDurationChange,
-  onControllerTimeUpdate,
-  onControllerEnded,
-  onHiddenVideoPlay,
-  onHiddenVideoPause,
-  onHiddenVideoVolumeChange
+  onHiddenVideoDurationChange
 }: Props) {
   return (
     <div className="shrink-0 border-t bg-background/80 px-3 py-2 flex items-center gap-2">
@@ -157,6 +147,13 @@ export default function PresentationControllerFooter({
                 onPause={onPause}
                 onRestart={onRestart}
               />
+              {/*
+                Este elemento NO se reproduce: solo sirve para leer la duracion del video
+                y pintar la barra de progreso. El avance lo lleva un reloj en
+                `usePresentationVideoController`, porque reproducirlo aqui obligaba a
+                decodificar el mismo archivo dos veces (ventana del operador + proyeccion)
+                y hacia que la proyeccion perdiera frames.
+              */}
               {activeVideoUrl ? (
                 <video
                   key={activeVideoUrl}
@@ -175,11 +172,6 @@ export default function PresentationControllerFooter({
                   playsInline
                   onLoadedMetadata={onHiddenVideoLoadedMetadata}
                   onDurationChange={onHiddenVideoDurationChange}
-                  onPlay={onHiddenVideoPlay}
-                  onPause={onHiddenVideoPause}
-                  onTimeUpdate={onControllerTimeUpdate}
-                  onEnded={onControllerEnded}
-                  onVolumeChange={onHiddenVideoVolumeChange}
                 />
               ) : null}
             </>
