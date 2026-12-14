@@ -37,7 +37,7 @@
     "format": "prettier --write .",
     "start": "pnpm --filter @ecclesia/desktop start",
     "postinstall": "pnpm --filter @ecclesia/api db:generate",
-    "seed": "pnpm ts-node apps/api/prisma/seed.ts",
+    "seed": "pnpm --filter @ecclesia/desktop seed",
     "db:reset": "pnpm --filter @ecclesia/desktop db:reset",
     "db:backup": "pnpm --filter @ecclesia/desktop db:backup",
     "db:inspect": "pnpm --filter @ecclesia/desktop db:inspect",
