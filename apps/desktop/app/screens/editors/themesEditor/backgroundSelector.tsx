@@ -66,13 +66,13 @@ export default function BackgroundSelector({
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <span className="text-xs text-muted-foreground whitespace-nowrap">Fondo:</span>
-      <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 rounded-lg bg-card px-2.5 py-1">
+      <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">Fondo</span>
+      <div className="flex items-center gap-1.5">
         {/* Background Type Selector */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="sm" variant="outline" className="h-8 gap-2">
+            <Button size="sm" variant="outline" className="h-8 gap-2 bg-card">
               {backgroundTypeIcons[backgroundType]}
               <span className="text-xs">{backgroundTypeLabels[backgroundType]}</span>
               <ChevronDown className="h-3 w-3 opacity-50" />

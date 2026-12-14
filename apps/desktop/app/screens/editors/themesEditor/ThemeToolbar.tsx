@@ -31,8 +31,6 @@ type Props = {
   selectedBoundsTarget: EditableBoundsTarget
   canSelectVerseBounds: boolean
   setSelectedBoundsTarget: (target: EditableBoundsTarget) => void
-  handlePreviewAnimation: () => void
-  handlePreviewTransition: () => void
 }
 
 export default function ThemeToolbar({
@@ -40,9 +38,7 @@ export default function ThemeToolbar({
   watchedData,
   selectedBoundsTarget,
   canSelectVerseBounds,
-  setSelectedBoundsTarget,
-  handlePreviewAnimation,
-  handlePreviewTransition
+  setSelectedBoundsTarget
 }: Props) {
   const targetTextStyle = getTargetTypographyStyle(watchedData.textStyle, selectedBoundsTarget)
   const textEffectsValue: TextEffectsValue = getTargetTextEffectsValue(
@@ -68,7 +64,7 @@ export default function ThemeToolbar({
   }
 
   return (
-    <div className="p-2 flex items-center gap-1 border-b flex-wrap">
+    <div className="flex min-h-[52px] flex-wrap items-center gap-1 border-b bg-panel-header px-3 py-2">
       <div className="flex items-center gap-1 rounded-md border px-1 py-1 mr-1">
         <Button
           type="button"
@@ -282,14 +278,6 @@ export default function ThemeToolbar({
 
       <TextEffectsControls value={textEffectsValue} onChange={handleTextEffectsChange} />
 
-      <div className="ml-auto flex items-center gap-2">
-        <Button data-testid="preview-animation" onClick={handlePreviewAnimation} size="sm">
-          Animación
-        </Button>
-        <Button data-testid="preview-transition" onClick={handlePreviewTransition} size="sm">
-          Transición
-        </Button>
-      </div>
     </div>
   )
 }

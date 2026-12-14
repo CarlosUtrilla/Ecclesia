@@ -59,8 +59,6 @@ function TestHarness() {
         selectedBoundsTarget="text"
         canSelectVerseBounds
         setSelectedBoundsTarget={() => {}}
-        handlePreviewAnimation={() => {}}
-        handlePreviewTransition={() => {}}
       />
       <pre data-testid="form-state">{JSON.stringify(watchedData)}</pre>
     </>

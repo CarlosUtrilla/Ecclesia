@@ -70,9 +70,15 @@ export default function AnimationEditor({ settings, onChange }: AnimationEditorP
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="h-8 gap-2">
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          className="size-8 text-muted-foreground hover:text-foreground"
+          title="Configurar duración, retraso y curva"
+          aria-label="Configurar animación"
+        >
           <Settings2 className="h-4 w-4" />
-          <span className="text-xs">Configurar</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl">

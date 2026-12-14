@@ -37,10 +37,10 @@ export default function TextEffectsControls({ value, onChange, buttonSize = 'sm'
           <Button
             type="button"
             size={buttonSize}
-            variant={value.textShadowEnabled ? 'default' : 'ghost'}
+            variant={value.textShadowEnabled ? 'default' : 'ghost'} title="Sombra de texto"
           >
             <Blend className="h-4 w-4" />
-            Sombra
+            <span className="hidden min-[1600px]:inline">Sombra</span>
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-60 p-3" side="bottom" align="start">
@@ -100,10 +100,10 @@ export default function TextEffectsControls({ value, onChange, buttonSize = 'sm'
           <Button
             type="button"
             size={buttonSize}
-            variant={value.textStrokeEnabled ? 'default' : 'ghost'}
+            variant={value.textStrokeEnabled ? 'default' : 'ghost'} title="Contorno de texto"
           >
             <PenLine className="h-4 w-4" />
-            Contorno
+            <span className="hidden min-[1600px]:inline">Contorno</span>
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-60 p-3" side="bottom" align="start">
@@ -145,10 +145,10 @@ export default function TextEffectsControls({ value, onChange, buttonSize = 'sm'
           <Button
             type="button"
             size={buttonSize}
-            variant={value.blockBgEnabled ? 'default' : 'ghost'}
+            variant={value.blockBgEnabled ? 'default' : 'ghost'} title="Fondo de bloque"
           >
             <Layers className="h-4 w-4" />
-            Fondo
+            <span className="hidden min-[1600px]:inline">Fondo</span>
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-60 p-3" side="bottom" align="start">

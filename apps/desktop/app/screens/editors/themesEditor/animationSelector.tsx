@@ -25,12 +25,14 @@ const AnimationSelector = memo(function AnimationSelector({
   )
 
   return (
-    <div className="flex flex-col gap-2">
-      <span className="text-xs text-muted-foreground whitespace-nowrap">{label}</span>
-      <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 rounded-lg bg-card px-2.5 py-1">
+      <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">{label}</span>
+      <div className="flex items-center gap-1">
         <Select value={settings.type} onValueChange={handleTypeChange}>
-          <SelectTrigger size="sm" className="w-[180px] !h-9">
-            <SelectValue placeholder="Seleccionar animación" />
+          <SelectTrigger size="sm" className="w-[150px] !h-8 bg-card">
+            <SelectValue placeholder="Seleccionar animación">
+              {animations.find((a) => a.value === settings.type)?.label}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {animations.map((animation) => {
@@ -54,9 +56,10 @@ const AnimationSelector = memo(function AnimationSelector({
         {onPreview && (
           <Button
             type="button"
-            size="sm"
+            size="icon"
+            variant="secondary"
             onClick={onPreview}
-            className="h-8 w-8 p-0"
+            className="size-8"
             title="Vista previa de la animación"
           >
             <Play className="h-4 w-4" />

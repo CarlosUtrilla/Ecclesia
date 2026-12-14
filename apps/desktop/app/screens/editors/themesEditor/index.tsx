@@ -2,9 +2,9 @@ import { Button } from '@/ui/button'
 import { Input } from '@/ui/input'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Save, Settings } from 'lucide-react'
+import { BookOpen, Image as ImageIcon, Save, Settings, Sparkles, Type } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { useRef, useMemo, useCallback, useState, useEffect } from 'react'
-import { Separator } from '@/ui/separator'
 import {
   Dialog,
   DialogContent,
@@ -49,6 +49,15 @@ type FormData = z.infer<typeof CreateThemeSchema> & {
 
 const NEW_THEME_DEFAULT_VERSE_EDGE = 10
 
+const RIBBON_TABS = [
+  { id: 'texto', label: 'Texto', icon: Type },
+  { id: 'fondo', label: 'Fondo', icon: ImageIcon },
+  { id: 'animacion', label: 'Animación', icon: Sparkles },
+  { id: 'biblia', label: 'Biblia', icon: BookOpen }
+] as const
+
+type RibbonTab = (typeof RIBBON_TABS)[number]['id']
+
 export default function ThemesEditor() {
   const logBibleDebug = (event: string, payload?: Record<string, unknown>) => {
     console.log(`[ThemeEditor:BibleDebug] ${event}`, payload || {})
@@ -84,6 +93,7 @@ export default function ThemesEditor() {
   const [animationKey, setAnimationKey] = useState(0)
   const [themeTransitionPreviewKey, setThemeTransitionPreviewKey] = useState(0)
   const [selectedBoundsTarget, setSelectedBoundsTarget] = useState<EditableBoundsTarget>('text')
+  const [ribbonTab, setRibbonTab] = useState<RibbonTab>('texto')
   const selectedBoundsTargetRef = useRef<EditableBoundsTarget>('text')
 
   const {
@@ -558,126 +568,156 @@ export default function ThemesEditor() {
     <div className="min-h-screen max-h-screen flex flex-col overflow-hidden">
       <div className="flex-shrink-0">
         <title>Editor de temas</title>
-        <div className="p-2  flex items-center gap-1 border-b flex-wrap">
-          <div className="">
-            {/* Theme Name */}
+        {/* Fila 1: nombre, pestañas de herramientas y acciones */}
+        <div className="flex h-11 items-center gap-3 border-b bg-panel-header px-3">
+          <div className="flex items-center gap-2">
             <Controller
               name="name"
               control={control}
               render={({ field }) => (
                 <Input
                   error={errors.name ? errors.name.message : ''}
-                  className="!bg-background"
-                  placeholder="Enter theme name"
+                  className="!h-8 w-64 !bg-card"
+                  placeholder="Nombre del tema"
                   {...field}
                 />
               )}
             />
-            <div className="ml-auto flex mt-1.5 gap-2 w-full">
-              <Button
-                onClick={onSave}
-                disabled={isSubmitting || !isDirty}
-                size="sm"
-                className="flex-1"
-              >
-                <Save />
-                Save
-              </Button>
+            <>
               <Button
                 onClick={() => window.windowAPI.confirmThemeClose()}
                 size="sm"
-                className="flex-1"
-                variant="destructive"
+                variant="outline"
               >
-                Cancel
+                Cancelar
               </Button>
-            </div>
+              <Button onClick={onSave} disabled={isSubmitting || !isDirty} size="sm">
+                <Save />
+                Guardar
+              </Button>
+            </>
           </div>
-          <Separator orientation="vertical" className="!h-16 mx-1" />
-          {/* Background Selector */}
-          <BackgroundSelector
-            backgroundType={backgroundType}
-            value={previewData.background}
-            backgroundBlur={watchedData.backgroundBlur ?? 0}
-            videoLoop={watchedData.backgroundVideoLoop}
-            onTypeChange={setBackgroundType}
-            onValueChange={(v) => setValue('background', v, { shouldDirty: true })}
-            onBlurChange={(v) => setValue('backgroundBlur', v, { shouldDirty: true })}
-            onVideoLoopChange={(value) =>
-              setValue('backgroundVideoLoop', value, {
-                shouldDirty: true
-              })
-            }
-            onMediaChange={handleMediaChange}
-            selectedMedia={previewData.backgroundMedia}
-          />
-          <Separator orientation="vertical" className="!h-16 mx-1" />
-
-          {/* Animation Selector */}
-          <AnimationSelector
-            settings={animationSettings}
-            onChange={handleAnimationChange}
-            onPreview={handlePreviewAnimation}
-            label="Animación texto:"
-          />
-
-          <Separator orientation="vertical" className="!h-16 mx-1" />
-
-          <AnimationSelector
-            settings={transitionSettings}
-            onChange={handleTransitionChange}
-            onPreview={handlePreviewTransition}
-            label="Transición tema:"
-          />
-
-          <Separator orientation="vertical" className="!h-16 mx-1" />
-
-          {/* Configuración de Biblia */}
-          <div className="flex items-center gap-2 px-2 py-1.5 border rounded-md bg-background/50">
-            <div className="flex flex-col gap-1 min-w-[160px]">
-              <span className="text-xs font-medium">Presentación Biblia</span>
-              <div className="flex items-center gap-2">
-                <Switch
-                  id="useDefaultBibleSettings"
-                  checked={watchedData.useDefaultBibleSettings}
-                  onCheckedChange={handleSwitchBibleSetting}
-                />
-                <span className="text-xs text-muted-foreground">
-                  {watchedData.useDefaultBibleSettings ? 'Por defecto' : 'Personalizado'}
-                </span>
-              </div>
-            </div>
-            <BiblePresentationConfiguration
-              customTheme={previewData}
-              customBibleSettings={watchedData.biblePresentationSettings ?? undefined}
-              setCustomBibleSettings={(settings) => {
-                logBibleDebug('setCustomBibleSettings-from-dialog', {
-                  settings
-                })
-                setValue('biblePresentationSettings', settings, { shouldDirty: true })
-              }}
-            >
-              <Button
-                disabled={watchedData.useDefaultBibleSettings}
-                size="icon"
-                className="h-8 w-8"
+          <div
+            role="tablist"
+            aria-label="Herramientas del tema"
+            className="ml-auto flex items-center gap-1 rounded-lg border bg-card p-0.5"
+          >
+            {RIBBON_TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                id={`ribbon-tab-${tab.id}`}
+                aria-selected={ribbonTab === tab.id}
+                aria-controls="ribbon-panel"
+                onClick={() => setRibbonTab(tab.id)}
+                className={cn(
+                  'flex h-7 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors',
+                  ribbonTab === tab.id
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                )}
               >
-                <Settings className="h-4 w-4" />
-              </Button>
-            </BiblePresentationConfiguration>
+                <tab.icon className="h-3.5 w-3.5" />
+                {tab.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Barra de herramientas de estilo */}
-        <ThemeToolbar
-          setValue={setValue}
-          watchedData={watchedData}
-          selectedBoundsTarget={selectedBoundsTarget}
-          canSelectVerseBounds={canSelectVerseBounds}
-          setSelectedBoundsTarget={setSelectedBoundsTarget}
-          handlePreviewAnimation={handlePreviewAnimation}
-          handlePreviewTransition={handlePreviewTransition}
-        />
+        {/* Fila 2: herramientas de la pestaña activa */}
+        {ribbonTab === 'texto' ? (
+          <div id="ribbon-panel" role="tabpanel" aria-labelledby="ribbon-tab-texto">
+            <ThemeToolbar
+              setValue={setValue}
+              watchedData={watchedData}
+              selectedBoundsTarget={selectedBoundsTarget}
+              canSelectVerseBounds={canSelectVerseBounds}
+              setSelectedBoundsTarget={setSelectedBoundsTarget}
+            />
+          </div>
+        ) : (
+          <div
+            id="ribbon-panel"
+            role="tabpanel"
+            aria-labelledby={`ribbon-tab-${ribbonTab}`}
+            className="flex min-h-[52px] flex-wrap items-center gap-2 border-b bg-panel-header px-3 py-2"
+          >
+            {ribbonTab === 'fondo' && (
+              <BackgroundSelector
+                backgroundType={backgroundType}
+                value={previewData.background}
+                backgroundBlur={watchedData.backgroundBlur ?? 0}
+                videoLoop={watchedData.backgroundVideoLoop}
+                onTypeChange={setBackgroundType}
+                onValueChange={(v) => setValue('background', v, { shouldDirty: true })}
+                onBlurChange={(v) => setValue('backgroundBlur', v, { shouldDirty: true })}
+                onVideoLoopChange={(value) =>
+                  setValue('backgroundVideoLoop', value, {
+                    shouldDirty: true
+                  })
+                }
+                onMediaChange={handleMediaChange}
+                selectedMedia={previewData.backgroundMedia}
+              />
+            )}
+            {ribbonTab === 'animacion' && (
+              <>
+                <AnimationSelector
+                  settings={animationSettings}
+                  onChange={handleAnimationChange}
+                  onPreview={handlePreviewAnimation}
+                  label="Animación texto"
+                />
+
+                <AnimationSelector
+                  settings={transitionSettings}
+                  onChange={handleTransitionChange}
+                  onPreview={handlePreviewTransition}
+                  label="Transición tema"
+                />
+              </>
+            )}
+            {ribbonTab === 'biblia' && (
+              <div className="flex items-center gap-2 rounded-lg bg-card px-2.5 py-1">
+                <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
+                  Biblia
+                </span>
+                <div className="flex h-8 items-center gap-2">
+                  <Switch
+                    id="useDefaultBibleSettings"
+                    checked={watchedData.useDefaultBibleSettings}
+                    onCheckedChange={handleSwitchBibleSetting}
+                  />
+                  <span className="w-[88px] text-xs text-muted-foreground">
+                    {watchedData.useDefaultBibleSettings ? 'Por defecto' : 'Personalizado'}
+                  </span>
+                </div>
+                <BiblePresentationConfiguration
+                  customTheme={previewData}
+                  customBibleSettings={watchedData.biblePresentationSettings ?? undefined}
+                  setCustomBibleSettings={(settings) => {
+                    logBibleDebug('setCustomBibleSettings-from-dialog', {
+                      settings
+                    })
+                    setValue('biblePresentationSettings', settings, { shouldDirty: true })
+                  }}
+                >
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={watchedData.useDefaultBibleSettings}
+                    size="icon"
+                    className="size-8"
+                    title="Configurar presentación de versículos"
+                  >
+                    <Settings className="h-4 w-4" />
+                  </Button>
+                </BiblePresentationConfiguration>
+              </div>
+            )}
+          </div>
+        )}
       </div>
       <div
         className="flex-1 min-h-0 bg-muted flex items-center justify-center p-4 overflow-auto"
@@ -775,6 +815,10 @@ const PreviewsItems: PresentationViewItems[] = [
   {
     text: 'Alma, bendice al Señor<br/>todo mi ser bendiga su santo nombre',
     resourceType: 'SONG',
-    songMeta: { title: 'Alma, bendice al Señor', author: 'Autor Ejemplo', copyright: '2026 Iglesia Ejemplo' }
+    songMeta: {
+      title: 'Alma, bendice al Señor',
+      author: 'Autor Ejemplo',
+      copyright: '2026 Iglesia Ejemplo'
+    }
   }
 ]
