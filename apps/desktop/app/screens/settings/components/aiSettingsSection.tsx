@@ -186,7 +186,7 @@ export default function AISettingsSection() {
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-3">
         <div className="space-y-2">
           <Label>Proveedor</Label>
           <Select

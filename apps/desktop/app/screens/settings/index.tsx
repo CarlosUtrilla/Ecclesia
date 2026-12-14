@@ -109,8 +109,8 @@ export default function SettingsScreen() {
         </div>
       </aside>
 
-      <main className="flex-1 p-6 overflow-auto">
-        <div className="max-w-3xl mx-auto space-y-4">
+      <main className="flex-1 p-5 overflow-auto">
+        <div className="max-w-3xl mx-auto space-y-3">
           {activeSection === 'colors' ? <ColorSettingsSection /> : null}
           {activeSection === 'sync' ? <SyncSettingsSection /> : null}
           {activeSection === 'logoFallback' ? <LogoFallbackSection /> : null}

@@ -1,3 +1,4 @@
+import '@fontsource-variable/plus-jakarta-sans'
 import './assets/globals.css'
 
 import { StrictMode } from 'react'

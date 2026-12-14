@@ -1,6 +1,6 @@
 import { useSchedule } from '@/contexts/ScheduleContext'
 import { useQuery } from '@tanstack/react-query'
-import { LayoutGrid, List } from 'lucide-react'
+import { LayoutGrid, List, Radio } from 'lucide-react'
 import { RenderSongLyrics } from './components/RenderSongLyrics'
 import RenderBibleLiveControls from './components/RenderBibleLiveControls'
 import { RenderMedia } from './components/RenderMedia'
@@ -191,7 +191,7 @@ export default function LivePanel() {
       onMouseDown={() => containerRef.current?.focus()}
     >
       <div className="shrink-0">
-        <div className="h-11 bg-muted/40 px-3 border-b flex items-center gap-2 text-sm">
+        <div className="h-11 bg-panel-header px-3 border-b flex items-center gap-2 text-sm">
           <div className={cn('truncate', itemOnLive ? 'font-medium' : 'text-muted-foreground')}>
             <span>
               {itemOnLive ? (
@@ -238,7 +238,16 @@ export default function LivePanel() {
           </div>
         </div>
       </div>
-      <div className="flex-1 min-h-0 overflow-hidden">{data?.content ? renderContent() : null}</div>
+      <div className="flex-1 min-h-0 overflow-hidden">
+        {data?.content ? (
+          renderContent()
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
+            <Radio className="size-10 opacity-30" />
+            <p className="text-sm">Selecciona un elemento del cronograma para proyectarlo</p>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

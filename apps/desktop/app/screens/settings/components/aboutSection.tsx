@@ -95,7 +95,7 @@ export default function AboutSection() {
         <CardDescription>Información de la aplicación y actualizaciones.</CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-3">
         {/* Identidad de la app */}
         <div className="flex items-center gap-4">
           <img

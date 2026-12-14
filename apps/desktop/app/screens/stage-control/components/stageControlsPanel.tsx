@@ -255,7 +255,7 @@ export default function StageControlsPanel() {
 
   return (
     <Card>
-      <CardHeader className="pb-3">
+      <CardHeader>
         <CardTitle>Control Stage</CardTitle>
         <CardDescription>
           Mensajes persistentes y timers para pantallas de escenario en tiempo real.

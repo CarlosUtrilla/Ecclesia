@@ -126,7 +126,7 @@ export function ThemesSidePanel() {
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Buscar tema..."
-        className="w-full h-7 my-2 text-xs px-2 border-muted/40 bg-background"
+        className="w-full h-8 my-2 text-xs px-2.5"
       />
 
       {filteredThemes.length === 0 ? (
@@ -193,10 +193,10 @@ export function ThemesSidePanel() {
     <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
       <aside
         id="theme-selector"
-        className="@container gap-0 panel-scrollable relative flex-1 min-h-0 overflow-hidden bg-muted/30 border-r border-muted/40 flex flex-col items-stretch py-2 px-1 shadow-sm"
+        className="@container gap-0 panel-scrollable relative flex-1 min-h-0 overflow-hidden bg-card border-r border-muted/40 flex flex-col items-stretch py-2 px-1 shadow-sm"
         aria-label="Panel de temas"
       >
-        <div className="panel-header flex flex-col items-center w-full px-2">
+        <div className="panel-header flex flex-col justify-center -mx-1 -mt-2 w-[calc(100%+0.5rem)] h-11 px-3 bg-panel-header border-b">
           <div className="flex items-center gap-1 w-full justify-between">
             <span className="text-xs font-semibold text-muted-foreground select-none">Temas</span>
             <div className="flex items-center gap-1">

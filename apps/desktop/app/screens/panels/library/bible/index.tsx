@@ -144,7 +144,7 @@ export default function BiblePanel({ searchParams }: Props) {
 
       {/* Capitul y vericulo */}
       <div className="overflow-hidden border-b max-w-72 flex flex-col panel-scrollable">
-        <div className="bg-muted/40 panel-header">
+        <div className="bg-panel-header panel-header">
           <div className="grid border-t grid-cols-10 text-center text-sm">
             <div className="p-2 py-1 col-span-7">Libro</div>
             <div className="p-2 py-1 border-x col-span-3">Capítulo</div>

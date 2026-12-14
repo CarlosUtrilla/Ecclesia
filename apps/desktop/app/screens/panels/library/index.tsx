@@ -33,7 +33,7 @@ export default function LibraryPanel() {
   return (
     <div className="flex flex-row h-full">
       <div className="flex-1 gap-0 border-r panel-scrollable">
-        <div className="panel-header w-full h-10 bg-muted/40 px-1 border-b flex items-center gap-2">
+        <div className="panel-header w-full h-10 bg-panel-header px-1 border-b flex items-center gap-2">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="bg-transparent">
               <TabsTrigger value="songs">{t('libraryMenu.songs')}</TabsTrigger>

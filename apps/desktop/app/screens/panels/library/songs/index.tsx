@@ -115,14 +115,14 @@ export default function SongsPanelLibrary() {
         maxSize={'35%'}
       >
         {/* Buscador */}
-        <div className="panel-header h-11 px-2 bg-muted/40 border-b flex items-center gap-1.5">
+        <div className="panel-header h-11 px-2 bg-panel-header border-b flex items-center gap-1.5">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground h-3.5 w-3.5" />
             <Input
               placeholder={t('songsPanelLibrary.searchSongs')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 !bg-background"
+              className="pl-8 pr-2 text-xs"
             />
           </div>
           <Tooltip content={t('songsPanelLibrary.addSong')}>

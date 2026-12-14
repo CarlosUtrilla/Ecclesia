@@ -8,6 +8,19 @@ Componentes UI compartidos de la aplicacion. Incluye el componente central `Pres
 
 Tambien considera la configuracion de tema global en `app/assets/globals.css`; se ajusto el modo oscuro para mejorar contraste y legibilidad (fondos menos oscuros y texto secundario mas claro), y se reforzo el token `--secondary` para que destaque mas visualmente en dark mode.
 
+## Sistema visual (operador)
+
+Aplica solo a la UI del operador (ventana principal, editores, ajustes, dialogos). **No** tocar las ventanas de salida (live/stage/proyeccion): usan las fuentes del tema.
+
+- **Fuente:** Plus Jakarta Sans Variable (`@fontsource-variable/plus-jakarta-sans`, importada en `main.tsx`); Inter queda de respaldo. Cifras de timers/contadores con `.tabular`.
+- **Color (OKLCH, en `globals.css`):** neutros frios teñidos de azul; fondo de ventana un escalon por debajo de las tarjetas. `--primary` = teal del icono (accion principal); `--secondary` = azul (tintes de seleccion/info); `--attention` = ambar, solo "atencion/pendiente" (nunca decoracion); `--destructive` = rojo.
+- **Oscuro:** clase `.dark` en `<html>` (la pone `main.tsx`). `@custom-variant dark (&:is(.dark *))` hace que `dark:` siga esa clase, no la media query del sistema. Escalones, no negro: fondo `0.21`, tarjeta `0.27`.
+- **Cabeceras de panel:** `bg-panel-header` (token azul-pizarra: pálido en claro, profundo en oscuro; combina con el fondo y no chilla) con `border-b`, para que cada panel se distinga de su cuerpo (`bg-card`, sólido). No usar `bg-muted/NN` translúcidos en paneles: se ven grisáceos.
+- **Superficies:** paneles/tarjetas `rounded-2xl border-border/60 shadow-tarjeta`; menus, popovers y dialogos `shadow-flotante` (`rounded-xl`/`rounded-2xl`); botones e inputs `rounded-lg`, `bg-card`. Separacion entre paneles de 6 px (`GUTTER_H`/`GUTTER_V` en `main-route.tsx`; el separador vertical necesita `!h-1.5 !w-full` porque `react-resizable-panels` v4 no expone `data-orientation`).
+- **Densidad:** la UI es densa a proposito: cabeceras de panel `h-10`/`h-11`, texto `text-[13px]`/`text-xs`, padding de tarjeta `px-5`/`py-4`. No subir el espaciado.
+- **Chips de estado:** usar tonos por token (`CHIP_TONE`/`DOT_TONE` en `panels/live-screens/index.tsx`: teal=ok, ambar=atencion, azul=info, rojo=peligro), texto oscurecido en claro y aclarado en oscuro con `color-mix`; no colores Tailwind fijos (`emerald-*`, `rose-*`...).
+- **Trampa Tailwind:** una clase base con variante (`sm:py-6`) no se cancela con la version sin variante; el override necesita la misma variante.
+
 ## Archivos
 
 ```text

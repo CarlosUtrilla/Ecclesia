@@ -16,6 +16,24 @@ import {
 import { formatRemaining, resolveRemainingMs } from '@/lib/time'
 import { Api } from '@ecclesia/queries'
 
+// Tonos de los chips de estado: todo sale de tokens (ámbar = atención, azul = info,
+// teal = en marcha, rojo = peligro). Texto oscurecido en claro y aclarado en oscuro.
+const CHIP_TONE = {
+  ok: 'border-primary/45 bg-primary/15 text-[color-mix(in_oklab,var(--primary)_55%,black)] dark:text-[color-mix(in_oklab,var(--primary)_55%,white)]',
+  danger:
+    'border-destructive/45 bg-destructive/15 text-[color-mix(in_oklab,var(--destructive)_70%,black)] dark:text-[color-mix(in_oklab,var(--destructive)_60%,white)]',
+  attention:
+    'border-attention/60 bg-attention/20 text-[color-mix(in_oklab,var(--attention)_40%,black)] dark:text-attention',
+  info: 'border-secondary/45 bg-secondary/15 text-[color-mix(in_oklab,var(--secondary)_60%,black)] dark:text-[color-mix(in_oklab,var(--secondary)_65%,white)]',
+  off: 'border-border bg-card text-muted-foreground'
+}
+const DOT_TONE = {
+  ok: 'bg-primary',
+  danger: 'bg-destructive',
+  attention: 'bg-attention',
+  info: 'bg-secondary'
+}
+
 type StageTimerState = {
   id?: string | number
   label?: string
@@ -140,7 +158,7 @@ export default function LiveScreens() {
   return (
     <div className="h-full pannel-scrollable">
       <div className="panel-scroll-content flex flex-col h-full">
-        <div className="h-11 bg-muted/40 border-b px-3 flex flex-col justify-center gap-2">
+        <div className="h-11 bg-panel-header border-b px-3 flex flex-col justify-center gap-2">
           <div className="flex gap-2">
             <Button
               onClick={() => setShowLiveScreen(!showLiveScreen)}
@@ -236,7 +254,7 @@ export default function LiveScreens() {
             )}
           </div>
         </div>
-        <div className="flex items-start justify-between gap-2 border-t bg-muted/30 px-2 py-1.5">
+        <div className="flex items-start justify-between gap-2 border-t bg-panel-header px-2 py-1.5">
           <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
             Timers stage activos
           </div>
@@ -248,20 +266,20 @@ export default function LiveScreens() {
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold',
                     timer.remainingMs < 0
-                      ? 'border-rose-500/70 bg-rose-500/15 text-rose-700'
-                      : 'border-emerald-500/60 bg-emerald-500/10 text-emerald-700'
+                      ? CHIP_TONE.danger
+                      : CHIP_TONE.ok
                   )}
                 >
                   <span
                     className={cn(
                       'size-1.5 rounded-full',
                       timer.remainingMs < 0
-                        ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.8)]'
-                        : 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]'
+                        ? DOT_TONE.danger
+                        : DOT_TONE.ok
                     )}
                   />
                   <span className="max-w-[110px] truncate">{timer.label}</span>
-                  <span>{formatRemaining(timer.remainingMs)}</span>
+                  <span className="tabular">{formatRemaining(timer.remainingMs)}</span>
                 </div>
               ))}
             </div>
@@ -269,7 +287,7 @@ export default function LiveScreens() {
             <div className="text-[10px] text-muted-foreground">Sin timers activos</div>
           )}
         </div>
-        <div className="p-1 grid grid-cols-3 gap-1 bg-muted/40 border-t">
+        <div className="p-1 grid grid-cols-3 gap-1 bg-panel-header border-t">
           <button
             type="button"
             aria-pressed={hideTextOnLive}
@@ -277,15 +295,15 @@ export default function LiveScreens() {
             className={cn(
               'inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-semibold leading-none transition-colors hover:brightness-95',
               hideTextOnLive
-                ? 'border-amber-500/70 bg-amber-500/15 text-amber-700'
-                : 'border-border/80 bg-background/80 text-muted-foreground'
+                ? CHIP_TONE.attention
+                : CHIP_TONE.off
             )}
           >
             <span
               className={cn(
                 'size-1.5 rounded-full',
                 hideTextOnLive
-                  ? 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.8)]'
+                  ? DOT_TONE.attention
                   : 'bg-muted-foreground/40'
               )}
             />
@@ -304,15 +322,15 @@ export default function LiveScreens() {
             className={cn(
               'inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-semibold leading-none transition-colors hover:brightness-95',
               showLogoOnLive
-                ? 'border-sky-500/70 bg-sky-500/15 text-sky-700'
-                : 'border-border/80 bg-background/80 text-muted-foreground'
+                ? CHIP_TONE.info
+                : CHIP_TONE.off
             )}
           >
             <span
               className={cn(
                 'size-1.5 rounded-full',
                 showLogoOnLive
-                  ? 'bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.8)]'
+                  ? DOT_TONE.info
                   : 'bg-muted-foreground/40'
               )}
             />
@@ -331,15 +349,15 @@ export default function LiveScreens() {
             className={cn(
               'inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-semibold leading-none transition-colors hover:brightness-95',
               blackScreenOnLive
-                ? 'border-rose-500/70 bg-rose-500/15 text-rose-700'
-                : 'border-border/80 bg-background/80 text-muted-foreground'
+                ? CHIP_TONE.danger
+                : CHIP_TONE.off
             )}
           >
             <span
               className={cn(
                 'size-1.5 rounded-full',
                 blackScreenOnLive
-                  ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.8)]'
+                  ? DOT_TONE.danger
                   : 'bg-muted-foreground/40'
               )}
             />

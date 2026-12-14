@@ -39,11 +39,11 @@ export default function PreviewSong({ song, onDelete }: Props) {
   if (!song) {
     return (
       <ResizablePanel>
-        <div className="panel-header bg-muted/40 px-3 border-b flex items-center gap-1 h-11">
+        <div className="panel-header bg-panel-header px-3 border-b flex items-center gap-1 h-11">
           <div className="text-sm text-muted-foreground">Ninguna canción seleccionada</div>
         </div>
 
-        <div className="panel-scroll-content flex-col gap-2 text-muted-foreground text-sm bg-muted/10 flex items-center justify-center h-full">
+        <div className="panel-scroll-content flex-col gap-2 text-muted-foreground text-sm bg-card flex items-center justify-center h-full">
           <Music className="size-16 text-muted" />
           Selecciona una canción para ver su vista previa
         </div>
@@ -52,7 +52,7 @@ export default function PreviewSong({ song, onDelete }: Props) {
   }
   return (
     <ResizablePanel>
-      <div className="panel-header bg-muted/50 px-4 py-2 border-b flex items-center gap-1 h-12">
+      <div className="panel-header bg-panel-header px-4 py-2 border-b flex items-center gap-1 h-12">
         <div className="font-medium italic">{song.title}</div>
         <div className="ml-auto flex gap-1">
           <Tooltip content="Editar canción">
@@ -94,7 +94,7 @@ export default function PreviewSong({ song, onDelete }: Props) {
           </Tooltip>
         </div>
       </div>
-      <ScrollArea className="panel-scroll-content text-sm bg-muted/10">
+      <ScrollArea className="panel-scroll-content text-sm bg-card">
         <RenderSongLyricList
           song={song}
           selectedLyricIndex={selectedIndex}

@@ -345,7 +345,7 @@ export function ScheduleItemComponent({
           <ContextMenuTrigger asChild>
             <div
               className={cn(
-                'p-3 py-1.5 border bg-background cursor-pointer rounded-md hover:bg-muted/50 transition-all duration-200',
+                'p-3 py-1.5 border bg-muted cursor-pointer rounded-md hover:bg-accent hover:border-primary/40 transition-all duration-200',
                 // Entrada al insertarse en el cronograma (drop desde la biblioteca)
                 'animate-in fade-in zoom-in-95 duration-300',
                 {

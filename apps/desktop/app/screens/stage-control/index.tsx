@@ -9,8 +9,8 @@ export default function StageControlScreen() {
   const [activeTab, setActiveTab] = useState('control')
 
   return (
-    <div className="h-full w-full bg-background p-6">
-      <div className="mx-auto flex h-full w-full max-w-6xl flex-col gap-4">
+    <div className="h-full w-full bg-background p-4">
+      <div className="mx-auto flex h-full w-full max-w-6xl flex-col gap-3">
         <div className="flex items-center justify-between border-b pb-3">
           <div>
             <h1 className="text-xl font-semibold">Control de Escenario</h1>

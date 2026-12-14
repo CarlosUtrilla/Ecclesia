@@ -9,6 +9,14 @@ import AppMenubar from './components/AppMenubar'
 
 type GroupLayout = Record<string, number>
 
+// Paneles como tarjetas sobre el fondo tintado, con un canal fino (6 px) entre ellos que sirve
+// de asa de redimensionado. Denso a propósito: el aire está en la superficie, no en el hueco.
+const PANEL_CARD =
+  'overflow-hidden rounded-xl border border-border bg-card shadow-tarjeta'
+const GUTTER_H = 'w-1.5 bg-transparent after:w-1.5 hover:bg-primary/20 data-[separator=active]:bg-primary/30'
+const GUTTER_V =
+  '!h-1.5 !w-full bg-transparent hover:bg-primary/20 data-[separator=active]:bg-primary/30'
+
 const MAIN_LAYOUT_VERTICAL_KEY = 'main-layout-vertical-v2'
 const MAIN_LAYOUT_HORIZONTAL_KEY = 'main-layout-horizontal-v2'
 const LIBRARY_LAYOUT_HORIZONTAL_KEY = 'library-layout-horizontal-v2'
@@ -73,7 +81,7 @@ export default function MainRoute() {
     <ScheduleProvider>
       <div className="flex h-full flex-col">
         <AppMenubar />
-        <div className="flex-1 min-h-0">
+        <div className="flex-1 min-h-0 p-1.5">
           <ResizablePanelGroup
             id="main-group-vertical"
             direction="vertical"
@@ -87,20 +95,32 @@ export default function MainRoute() {
             defaultLayout={defaultHorizontalLayout}
             onLayoutChanged={(layout) => persistLayout(MAIN_LAYOUT_HORIZONTAL_KEY, layout)}
           >
-            <ResizablePanel id="main-schedule" defaultSize={20} minSize={'18%'} maxSize={'30%'}>
+            <ResizablePanel
+              id="main-schedule"
+              defaultSize={20}
+              minSize={'18%'}
+              maxSize={'30%'}
+              className={PANEL_CARD}
+            >
               <SchedulePanel />
             </ResizablePanel>
-            <ResizableHandle />
-            <ResizablePanel id="main-live" defaultSize={60} minSize={'30%'}>
+            <ResizableHandle className={GUTTER_H} />
+            <ResizablePanel id="main-live" defaultSize={60} minSize={'30%'} className={PANEL_CARD}>
               <LivePanels />
             </ResizablePanel>
-            <ResizableHandle />
-            <ResizablePanel id="main-screens" defaultSize={20} minSize={'18%'} maxSize={'30%'}>
+            <ResizableHandle className={GUTTER_H} />
+            <ResizablePanel
+              id="main-screens"
+              defaultSize={20}
+              minSize={'18%'}
+              maxSize={'30%'}
+              className={PANEL_CARD}
+            >
               <LiveScreens />
             </ResizablePanel>
           </ResizablePanelGroup>
         </ResizablePanel>
-        <ResizableHandle className="w-full" />
+        <ResizableHandle className={GUTTER_V} />
         <ResizablePanel id="main-library" defaultSize={35} minSize={'25%'}>
           <ResizablePanelGroup
             id="library-group-horizontal"
@@ -108,11 +128,23 @@ export default function MainRoute() {
             defaultLayout={DEFAULT_LIBRARY_HORIZONTAL_LAYOUT}
             onLayoutChange={(layout) => persistLayout(LIBRARY_LAYOUT_HORIZONTAL_KEY, layout)}
           >
-            <ResizablePanel id="library-themes" defaultSize={25} minSize={'10%'} maxSize={'25%'}>
+            <ResizablePanel
+              id="library-themes"
+              defaultSize={25}
+              minSize={'10%'}
+              maxSize={'25%'}
+              className={PANEL_CARD}
+            >
               <ThemesSidePanel />
             </ResizablePanel>
-            <ResizableHandle />
-            <ResizablePanel id="library-content" defaultSize={75} minSize={'75%'} maxSize={'90%'}>
+            <ResizableHandle className={GUTTER_H} />
+            <ResizablePanel
+              id="library-content"
+              defaultSize={75}
+              minSize={'75%'}
+              maxSize={'90%'}
+              className={PANEL_CARD}
+            >
               <LibraryPanel />
             </ResizablePanel>
           </ResizablePanelGroup>

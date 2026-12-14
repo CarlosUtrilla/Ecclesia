@@ -76,7 +76,7 @@ export default function LogoFallbackSection() {
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-3">
         {/* Recurso multimedia */}
         <div className="space-y-2">
           <p className="text-sm font-medium">Recurso de fondo</p>

@@ -390,7 +390,7 @@ export default function MediaLibrary() {
   return (
     <div ref={containerRef} className="panel-scrollable relative flex flex-col">
       {/* Header unificado */}
-      <div className="panel-header border-b bg-muted/40 gap-2 px-2 py-1.5 flex flex-col md:flex-row md:items-center flex-wrap">
+      <div className="panel-header border-b bg-panel-header gap-2 px-2 py-1.5 flex flex-col md:flex-row md:items-center flex-wrap">
         {/* Primera fila: navegación y botones */}
         <div className="flex items-center gap-2 flex-1 min-w-0 mb-2 md:mb-0">
           {/* Botón back */}

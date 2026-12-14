@@ -4,7 +4,6 @@ import { Input } from '@/ui/input'
 import { Label } from '@/ui/label'
 import { Switch } from '@/ui/switch'
 import { Badge } from '@/ui/badge'
-import { Separator } from '@/ui/separator'
 import { useApiConfiguration, DEFAULT_API_URL, DEFAULT_API_PORT } from '@ecclesia/queries'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, useEffect } from 'react'
@@ -124,7 +123,7 @@ export default function RemoteControl() {
         <CardDescription>Controla otra instancia de Eclessia por LAN</CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-6 py-2">
+      <CardContent className="space-y-3">
         <div className="flex items-center justify-between rounded-lg border p-3">
           <div>
             <Label htmlFor="sync-enabled" className="text-sm font-medium">
@@ -147,9 +146,9 @@ export default function RemoteControl() {
         {withConnectedBadge(connectedIp)}
 
         {usingRemoteMode && (
-          <div className="space-y-4">
+          <div className="space-y-3">
             <div className="rounded-lg border p-3">
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex items-center gap-2 mb-2">
                 <Wifi className="size-4 text-muted-foreground" />
                 <Label className="text-sm font-medium">Dispositivos encontrados en LAN</Label>
               </div>
@@ -157,7 +156,7 @@ export default function RemoteControl() {
               <Button
                 onClick={handleSearchOnLan}
                 variant="outline"
-                className="w-full mb-3 gap-2"
+                className="w-full mb-2 gap-2"
                 disabled={discovering}
               >
                 {discovering ? (
@@ -211,7 +210,7 @@ export default function RemoteControl() {
                   ))}
                 </div>
               ) : !discovering ? (
-                <p className="text-xs text-muted-foreground text-center py-4">
+                <p className="text-xs text-muted-foreground text-center py-2">
                   {connectedIp
                     ? 'Conectado a un dispositivo. Busca de nuevo para ver otros.'
                     : 'Presiona "Buscar en LAN" para descubrir dispositivos.'}
@@ -219,7 +218,6 @@ export default function RemoteControl() {
               ) : null}
             </div>
 
-            <Separator />
 
             <div className="rounded-lg border p-3">
               <Label htmlFor="ip" className="text-sm font-medium">

@@ -264,7 +264,7 @@ export default function SyncSettingsSection() {
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3">
         <div className="rounded-lg border p-3 space-y-1">
           <div className="flex items-center gap-2">
             {status?.connected ? (

@@ -113,7 +113,7 @@ export default function AppMenubar() {
 
   return (
     <>
-      <Menubar className="h-9 rounded-none border-0 border-b bg-background px-2 shadow-none">
+      <Menubar className="h-10 rounded-none border-0 border-b border-border bg-card px-2 shadow-none">
         <MenubarMenu>
           <MenubarTrigger className="text-xs">
             <Plus className="mr-2 h-4 w-4" />

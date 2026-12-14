@@ -92,13 +92,13 @@ function ScheduleContentComponent({ onBack }: ScheduleContentProps) {
         style={{ outline: 'none' }}
       >
         {/* Header editable del schedule */}
-        <div className="px-3 py-2 border-b bg-muted/40 flex flex-col gap-1.5 panel-header">
+        <div className="px-3 py-2 border-b bg-panel-header flex flex-col gap-1.5 panel-header">
           {/* Input y botón Guardar en la misma fila */}
           <div className="flex items-center gap-2 w-full max-w-xl">
             <input
               className={cn(
-                'font-medium text-base bg-background border rounded-md outline-none focus:ring-2 focus:ring-primary px-2 py-0.5 flex-1 transition-all',
-                form.formState.errors.title ? 'border-destructive' : 'border-muted/40'
+                'font-semibold text-sm bg-card border border-input rounded-lg outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary px-2.5 py-0.5 flex-1 transition-all placeholder:font-medium',
+                form.formState.errors.title ? 'border-destructive' : 'border-input'
               )}
               value={form.getValues('title') || ''}
               onChange={(e) => {
@@ -108,7 +108,7 @@ function ScheduleContentComponent({ onBack }: ScheduleContentProps) {
               placeholder="Nombrar sesión"
               maxLength={48}
               aria-label="Nombre del cronograma"
-              style={{ minWidth: 180, height: '1.6rem' }}
+              style={{ minWidth: 120, height: '1.75rem' }}
             />
             <Button size="sm" disabled={!pendingSave} onClick={saveScheduleChanges}>
               <Save className="h-4 w-4" />
@@ -121,7 +121,7 @@ function ScheduleContentComponent({ onBack }: ScheduleContentProps) {
             </span>
           )}
           {/* Botones secundarios debajo */}
-          <div className="flex items-center gap-1 flex-wrap justify-end">
+          <div className="-mx-1 flex items-center gap-0.5 flex-wrap [&_button]:px-2">
             <Button size="sm" variant="ghost" onClick={() => setShowAIDialog(true)}>
               <Sparkles className="h-4 w-4" />
               Asistente IA
