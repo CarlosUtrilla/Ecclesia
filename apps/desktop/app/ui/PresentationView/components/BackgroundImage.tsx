@@ -6,7 +6,7 @@ interface BackgroundImageProps {
 }
 
 /** Duración del fundido del blur al ocultar/mostrar el texto. */
-export const BLUR_FADE_MS = 900
+export const BLUR_FADE_MS = 450
 
 /**
  * Fondo de imagen en `live`. Se pinta a opacidad plena desde el primer frame:
