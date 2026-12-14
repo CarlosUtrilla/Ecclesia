@@ -109,6 +109,7 @@ export default function ThemesEditor() {
       background: '',
       backgroundBlur: 0,
       backgroundVideoLoop: true,
+      backgroundBlurClearOnHide: false,
       backgroundMediaId: null,
       previewImage: '',
       textStyle: {
@@ -649,6 +650,10 @@ export default function ThemesEditor() {
                 value={previewData.background}
                 backgroundBlur={watchedData.backgroundBlur ?? 0}
                 videoLoop={watchedData.backgroundVideoLoop}
+                blurClearOnHide={watchedData.backgroundBlurClearOnHide ?? false}
+                onBlurClearOnHideChange={(value) =>
+                  setValue('backgroundBlurClearOnHide', value, { shouldDirty: true })
+                }
                 onTypeChange={setBackgroundType}
                 onValueChange={(v) => setValue('background', v, { shouldDirty: true })}
                 onBlurChange={(v) => setValue('backgroundBlur', v, { shouldDirty: true })}

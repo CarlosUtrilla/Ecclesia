@@ -129,12 +129,14 @@ function PresentationBodyComponent({
   showCopyright = true
 }: Props) {
   const backgroundBlur = Number(theme?.backgroundBlur ?? 0)
+  // Solo en vivo: con el texto oculto el fondo se anima a nítido y vuelve al mostrarlo.
+  const clearBackgroundBlur = live && hideTextInLive && theme?.backgroundBlurClearOnHide === true
 
   const backgroundLayer = !isMediaItem ? (
     <>
       {backgroundType === 'image' && backgroundUrl ? (
         live ? (
-          <BackgroundImage url={backgroundUrl} blur={backgroundBlur} />
+          <BackgroundImage url={backgroundUrl} blur={backgroundBlur} clearBlur={clearBackgroundBlur} />
         ) : (
           <img
             src={backgroundUrl}
@@ -171,6 +173,7 @@ function PresentationBodyComponent({
             onVideoLoaded={() => setVideoLoaded(true)}
             onVideoError={() => setVideoError(true)}
             blur={backgroundBlur}
+            clearBlur={clearBackgroundBlur}
           />
         ) : thumbnailUrl ? (
           <img

@@ -42,6 +42,7 @@ type ThemeArchivePayload = {
     background: string
     backgroundBlur: number
     backgroundVideoLoop: boolean
+    backgroundBlurClearOnHide: boolean
     textStyle: Record<string, unknown>
     animationSettings: string
     transitionSettings: string
@@ -78,6 +79,7 @@ export class ThemesService {
     background: string
     backgroundBlur: number
     backgroundVideoLoop: boolean
+    backgroundBlurClearOnHide: boolean
     textStyle: string
     animationSettings: string
     transitionSettings: string
@@ -99,6 +101,7 @@ export class ThemesService {
         background: theme.background,
         backgroundBlur: theme.backgroundBlur ?? 0,
         backgroundVideoLoop: theme.backgroundVideoLoop,
+        backgroundBlurClearOnHide: theme.backgroundBlurClearOnHide ?? false,
         textStyle: this.parseTextStyle(theme.textStyle) as Record<string, unknown>,
         animationSettings: theme.animationSettings,
         transitionSettings: theme.transitionSettings,
@@ -315,6 +318,7 @@ export class ThemesService {
       background: theme.background,
       backgroundBlur: theme.backgroundBlur ?? 0,
       backgroundVideoLoop: theme.backgroundVideoLoop,
+      backgroundBlurClearOnHide: theme.backgroundBlurClearOnHide ?? false,
       textStyle: theme.textStyle,
       animationSettings: theme.animationSettings,
       transitionSettings: theme.transitionSettings,
@@ -537,6 +541,7 @@ export class ThemesService {
             background: this.resolveBackground(payload.theme.background),
             backgroundBlur: payload.theme.backgroundBlur ?? 0,
             backgroundVideoLoop: payload.theme.backgroundVideoLoop ?? true,
+            backgroundBlurClearOnHide: payload.theme.backgroundBlurClearOnHide ?? false,
             backgroundMediaId: importedBackgroundMediaId,
             textStyle: JSON.stringify(payload.theme.textStyle ?? {}),
             animationSettings: this.resolveAnimationSettings(

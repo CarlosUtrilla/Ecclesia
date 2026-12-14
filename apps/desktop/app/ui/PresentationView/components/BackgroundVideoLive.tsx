@@ -1,3 +1,5 @@
+import { BLUR_FADE_MS } from './BackgroundImage'
+
 interface BackgroundVideoLiveProps {
   videoUrl: string
   fallbackUrl: string | null
@@ -7,6 +9,8 @@ interface BackgroundVideoLiveProps {
   isVideoLoaded: boolean
   hasError: boolean
   blur?: number
+  /** Anima el blur a 0 (fondo nítido) sin perder el valor configurado. */
+  clearBlur?: boolean
 }
 
 /**
@@ -27,7 +31,8 @@ export function BackgroundVideoLive({
   onVideoError,
   isVideoLoaded,
   hasError,
-  blur = 0
+  blur = 0,
+  clearBlur = false
 }: BackgroundVideoLiveProps) {
   const hasBlur = blur > 0
   const layerStyle: React.CSSProperties = {
@@ -40,9 +45,11 @@ export function BackgroundVideoLive({
     zIndex: 0,
     ...(hasBlur
       ? {
-          filter: `blur(${blur}px)`,
+          filter: `blur(${clearBlur ? 0 : blur}px)`,
           transform: 'scale(1.06)',
-          transformOrigin: 'center'
+          transformOrigin: 'center',
+          transition: `filter ${BLUR_FADE_MS}ms ease-in-out`,
+          willChange: 'filter'
         }
       : {})
   }

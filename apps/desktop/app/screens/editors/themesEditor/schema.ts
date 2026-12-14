@@ -5,6 +5,7 @@ export const CreateThemeSchema = z.object({
   background: z.string(),
   backgroundBlur: z.number(),
   backgroundVideoLoop: z.boolean(),
+  backgroundBlurClearOnHide: z.boolean(),
   backgroundMediaId: z.number().nullable(),
   textStyle: z.custom<React.CSSProperties>(),
   animationSettings: z.string(),

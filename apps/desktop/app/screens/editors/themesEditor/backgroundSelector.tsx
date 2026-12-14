@@ -20,6 +20,8 @@ interface BackgroundSelectorProps {
   value: string
   backgroundBlur?: number
   videoLoop?: boolean
+  blurClearOnHide?: boolean
+  onBlurClearOnHideChange?: (value: boolean) => void
   onTypeChange: (type: BackgroundType) => void
   onValueChange: (value: string) => void
   onBlurChange?: (value: number) => void
@@ -47,6 +49,8 @@ export default function BackgroundSelector({
   value,
   backgroundBlur = 0,
   videoLoop = true,
+  blurClearOnHide = false,
+  onBlurClearOnHideChange,
   onTypeChange,
   onValueChange,
   onBlurChange,
@@ -209,6 +213,19 @@ export default function BackgroundSelector({
             <span className="text-xs tabular-nums text-muted-foreground w-5 text-right">
               {backgroundBlur}
             </span>
+            <span className="h-4 w-px bg-border" aria-hidden />
+            <span
+              className="text-xs text-muted-foreground whitespace-nowrap"
+              title="En pantalla en vivo, el fondo se muestra nítido con un fundido suave mientras el texto está oculto, y vuelve a desenfocarse al mostrarlo"
+            >
+              Quitar al ocultar texto
+            </span>
+            <Switch
+              checked={blurClearOnHide}
+              disabled={backgroundBlur === 0}
+              onCheckedChange={(checked) => onBlurClearOnHideChange?.(checked)}
+              aria-label="Quitar el blur del fondo al ocultar el texto"
+            />
           </div>
         )}
       </div>

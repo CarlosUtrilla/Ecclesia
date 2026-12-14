@@ -14,6 +14,7 @@ export const BlankTheme: ThemeWithMedia = {
   background: '#ffffff',
   backgroundBlur: 0,
   backgroundVideoLoop: true,
+  backgroundBlurClearOnHide: false,
   backgroundMediaId: null,
   deletedAt: null,
   textStyle: {

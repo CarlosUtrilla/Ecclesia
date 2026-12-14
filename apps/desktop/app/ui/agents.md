@@ -254,6 +254,7 @@ El campo `theme.background` determina el tipo:
 ### Desenfoque de fondo (`theme.backgroundBlur`)
 
 - `PresentationBody` lee `theme.backgroundBlur` (Int px, `0` = sin blur) y lo propaga a `BackgroundImage` y `BackgroundVideoLive` (y a los `<img>` de preview) solo cuando el fondo es media; colores/gradientes no aplican blur.
+- **Quitar blur al ocultar texto** (`theme.backgroundBlurClearOnHide`): `PresentationBody` calcula `clearBackgroundBlur = live && hideTextInLive && backgroundBlurClearOnHide` y lo pasa como `clearBlur` a `BackgroundImage`/`BackgroundVideoLive`. Estos mantienen siempre `filter: blur()` + `transform: scale(1.06)` (cuando `blur > 0`; la escala fija evita ver los bordes difuminados y no se anima para que no haya zoom) y transicionan solo `filter` durante `BLUR_FADE_MS` (900 ms, `ease-in-out`) hacia `blur(0)` y de vuelta. No aplica en preview (`live=false`).
 - Cuando `blur > 0`, el componente aplica `filter: blur(Npx)` sobre el media y lo agranda con `transform: scale(1.06)` + `transformOrigin: center` para ocultar los bordes translúcidos del desenfoque sin desplazar visualmente la imagen (evita la ilusión óptica de texto descentrado que causaba el enfoque anterior con `top/left: -3%`); los contenedores ya son `overflow-hidden`.
 
 ### AnimatedText (`components/AnimatedText.tsx`)

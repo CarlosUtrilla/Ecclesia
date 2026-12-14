@@ -1,7 +1,12 @@
 interface BackgroundImageProps {
   url: string
   blur?: number
+  /** Anima el blur a 0 (fondo nítido) sin perder el valor configurado. */
+  clearBlur?: boolean
 }
+
+/** Duración del fundido del blur al ocultar/mostrar el texto. */
+export const BLUR_FADE_MS = 900
 
 /**
  * Fondo de imagen en `live`. Se pinta a opacidad plena desde el primer frame:
@@ -9,7 +14,7 @@ interface BackgroundImageProps {
  * (`LiveThemeTransitionShell`). Con un fade propio anidado, la capa entrante
  * de un cross aparecia vacia durante medio segundo y se veia el fondo negro.
  */
-export function BackgroundImage({ url, blur = 0 }: BackgroundImageProps) {
+export function BackgroundImage({ url, blur = 0, clearBlur = false }: BackgroundImageProps) {
   const hasBlur = blur > 0
 
   return (
@@ -27,9 +32,11 @@ export function BackgroundImage({ url, blur = 0 }: BackgroundImageProps) {
         zIndex: 0,
         ...(hasBlur
           ? {
-              filter: `blur(${blur}px)`,
+              filter: `blur(${clearBlur ? 0 : blur}px)`,
               transform: 'scale(1.06)',
-              transformOrigin: 'center'
+              transformOrigin: 'center',
+              transition: `filter ${BLUR_FADE_MS}ms ease-in-out`,
+              willChange: 'filter'
             }
           : {})
       }}

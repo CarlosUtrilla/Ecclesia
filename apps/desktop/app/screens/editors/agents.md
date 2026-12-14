@@ -121,6 +121,7 @@ app/screens/editors/
   - Video (MediaPicker dialog)
   - Cuando el fondo es video seleccionado, permite alternar `Repetir` para decidir si el video de fondo hace loop o termina al finalizar.
   - Cuando el fondo es imagen o video, muestra control `Blur` (slider 0-24 px, `0` = sin desenfoque) que persiste `theme.backgroundBlur`; no aplica a colores/gradientes.
+  - Junto al slider hay un switch "Quitar al ocultar texto" (`backgroundBlurClearOnHide`, deshabilitado si el blur es 0): en vivo, al ocultar el texto el fondo se muestra nítido con fundido y vuelve a desenfocarse al mostrarlo.
 - **Estilos de texto**: fontSize, fontFamily, fontWeight, color, textAlign, letterSpacing, lineHeight.
 - **Reutilización de efectos de texto**: ThemeToolbar y PresentationEditor comparten `app/screens/editors/components/textEffectsControls.tsx` para controles de sombra, contorno y fondo de bloque, reduciendo duplicación de UI/lógica.
 - **Sombra de texto**: toggle `textShadowEnabled` + `textShadowColor`, `textShadowBlur`, `textShadowOffsetX`, `textShadowOffsetY`. Se configuran en un Popover "Sombra" en `ThemeToolbar`. Los valores se almacenan como campos custom en `textStyle` y se convierten a `textShadow` CSS (escalado al tamaño de pantalla) en `usePresentationTextLayout`.
@@ -174,6 +175,7 @@ app/screens/editors/
 - Renderiza control segun tipo: `ColorPicker`, boton para `MediaPicker`.
 - Cuando el fondo es media, guarda `background: "media"` y `backgroundMediaId: media.id`.
 - Cuando el fondo es imagen/video, renderiza slider `Blur` (0-24 px) que persiste `backgroundBlur` vía `onBlurChange` (default `0`).
+- Props `blurClearOnHide` / `onBlurClearOnHideChange` controlan el switch "Quitar al ocultar texto" (persiste `backgroundBlurClearOnHide`, default `false`).
 
 ### Esquema Zod (`schema.ts`)
 

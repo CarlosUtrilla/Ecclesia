@@ -71,6 +71,7 @@ describe('PresentationRender repeated play sync', () => {
           biblePresentationSettingsId: null,
           biblePresentationSettings: null,
           backgroundVideoLoop: false,
+          backgroundBlurClearOnHide: false,
           createdAt: new Date(),
           updatedAt: new Date(),
           deletedAt: null,
