@@ -45,6 +45,7 @@ import {
   syncPresentationWithCanva
 } from '../editors/presentationEditor/utils/canvaSlides'
 import { toast } from 'sonner'
+import { importBiblesFromDisk } from '@/screens/panels/library/bible/importBible'
 
 type ExportResourceType = 'songs' | 'themes'
 
@@ -129,30 +130,7 @@ export default function AppMenubar() {
     }
   }
 
-  const handleImportBible = async () => {
-    const selectedFiles = await window.mediaAPI.selectFiles('all')
-    const ebblFiles = selectedFiles.filter((f) => f.fileName.toLowerCase().endsWith('.ebbl'))
-
-    if (ebblFiles.length === 0) {
-      window.alert('Selecciona al menos un archivo .ebbl válido para importar.')
-      return
-    }
-
-    try {
-      for (const ef of ebblFiles) {
-        const formData = new FormData()
-        const blob = new Blob([ef.bytes as BlobPart])
-        formData.append('file', blob, ef.fileName)
-        await fetch('http://localhost:7777/api/bible/importBible', {
-          method: 'POST',
-          body: formData
-        })
-      }
-      window.alert('Biblia(s) importada(s) correctamente.')
-    } catch {
-      window.alert('Error al importar la biblia.')
-    }
-  }
+  const handleImportBible = () => importBiblesFromDisk(queryClient)
 
   const handleExportSelect = (type: ExportResourceType) => {
     setExportType(type)

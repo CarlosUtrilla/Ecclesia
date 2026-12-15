@@ -11,6 +11,7 @@ import { Button } from '@/ui/button'
 import { Settings } from 'lucide-react'
 import type { BibleSearchParams } from '../index'
 import { ScrollArea } from '@/ui/scroll-area'
+import useBibleVersions from '@/hooks/useBibleVersions'
 
 type Props = {
   searchParams?: BibleSearchParams | null
@@ -50,6 +51,14 @@ export default function BiblePanel({ searchParams }: Props) {
       setSelectedChunkKey(null)
     }
   }, [searchParams, selectedBook, selectedChapter, selectedVerse, selectedVersion])
+
+  // Si la versión elegida desaparece (p. ej. se eliminó), volver a Reina Valera 1960.
+  const { data: availableBibles } = useBibleVersions()
+  useEffect(() => {
+    if (availableBibles?.length && !availableBibles.some((b) => b.version === selectedVersion)) {
+      setSelectedVersion('RVR1960')
+    }
+  }, [availableBibles, selectedVersion])
 
   const { bibleSchema } = useBibleSchema()
   const chapters = useMemo(() => {

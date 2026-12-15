@@ -1,38 +1,31 @@
 import { Button } from '@/ui/button'
 import { Import } from 'lucide-react'
-import useBibleVersions from '@/hooks/useBibleVersions'
+import { useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { Api } from '@ecclesia/queries'
+import { toast } from 'sonner'
+
+/** Elige biblias (.ebbl o .bbli de e-Sword) y las importa por ruta, sin subir los bytes. */
+export async function importBiblesFromDisk(queryClient: QueryClient) {
+  try {
+    const paths = await window.mediaAPI.selectBibleFiles()
+    if (!paths?.length) return
+    const { imported, errors } = await Api.fetch.bible.importBibleFiles({ body: { paths } })
+    await queryClient.invalidateQueries({ queryKey: ['bible'] })
+    if (imported.length) toast.success(`${imported.length} biblia(s) importada(s)`)
+    errors.forEach((message) => toast.error(message))
+  } catch (error) {
+    toast.error((error as Error).message || 'No se pudo importar la biblia')
+  }
+}
 
 export default function ImportBibleButton() {
-  const { refetch } = useBibleVersions()
-  const handleImportBible = async () => {
-    try {
-      const files = await window.mediaAPI.selectBibleFiles()
-      if (!files?.length) return
-
-      for (const file of files) {
-        const formData = new FormData()
-        const blob = new Blob([new Uint8Array(file.bytes)], { type: 'application/octet-stream' })
-        formData.append('file', blob, file.fileName)
-
-        const response = await fetch('http://localhost:7777/api/bible/importBible', {
-          method: 'POST',
-          body: formData
-        })
-
-        if (!response.ok) {
-          const err = await response.text()
-          throw new Error(err)
-        }
-      }
-
-      await refetch()
-    } catch (error) {
-      console.error('Error en importación:', error)
-    }
-  }
-
+  const queryClient = useQueryClient()
   return (
-    <Button variant="outline" className="text-xs" onClick={handleImportBible}>
+    <Button
+      variant="outline"
+      className="text-xs"
+      onClick={() => importBiblesFromDisk(queryClient)}
+    >
       <Import className="w-4 h-4" /> Importar biblia
     </Button>
   )

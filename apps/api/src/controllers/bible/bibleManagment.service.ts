@@ -3,7 +3,15 @@ import { BibleSchemaDTO, ImportBibleResult } from './bible.dto'
 import * as fs from 'fs'
 import * as path from 'path'
 import * as os from 'os'
-import { openBible, openBiblePath } from './utils'
+import { openBible } from './utils'
+import {
+  bibleIdFromFileName,
+  createBibleAdapter,
+  isEncryptedEswordFile,
+  isSupportedBibleFile,
+  resolveBiblePath,
+  SUPPORTED_BIBLE_EXTENSIONS
+} from './adapters'
 import { TestamentEnum } from '@prisma/client'
 import { getBiblesResourcesPath } from '../../prisma'
 
@@ -171,8 +179,8 @@ export class BibleManagmentService {
       return []
     }
 
-    const availableBibles = files.filter((file: string) => file.endsWith('.ebbl'))
-    LOG(`getAvalableBibles: found ${availableBibles.length} .ebbl files: ${JSON.stringify(availableBibles)}`)
+    const availableBibles = files.filter((file: string) => isSupportedBibleFile(file))
+    LOG(`getAvalableBibles: found ${availableBibles.length} bible files: ${JSON.stringify(availableBibles)}`)
 
     const bibles = await Promise.all(
       availableBibles.map(async (file) => {
@@ -207,23 +215,14 @@ export class BibleManagmentService {
     if (!file) {
       throw new Error(`getBibleMetadata called with empty file path`)
     }
-    const versionName = absolutePath ? path.basename(file).replace('.ebbl', '') : file.replace('.ebbl', '')
-    const db = absolutePath ? await openBiblePath(file) : await openBible(versionName, false)
-
-    // obtener name, language y version de la biblia
-    const info = db
-      .prepare(
-        `
-              SELECT value, key
-              FROM meta
-              WHERE key in ('name', 'language')
-            `
-      )
-      .all() as { value: string; key: string }[] | undefined
-    db.close()
-    const obj = Object.fromEntries(info!.map((i) => [i.key, i.value]))
-    obj.version = versionName
-    return obj as { name: string; language: string; version: string }
+    const version = bibleIdFromFileName(file)
+    const bible = createBibleAdapter(absolutePath ? file : resolveBiblePath(version))
+    try {
+      const meta = bible.getMeta()
+      return { name: meta.name, language: meta.language, version }
+    } finally {
+      bible.close()
+    }
   }
 
   async importBibleFile(sourcePath: string, originalName: string): Promise<ImportBibleResult> {
@@ -231,13 +230,28 @@ export class BibleManagmentService {
       throw new Error(`sourcePath is empty for file: ${originalName}`)
     }
 
-    if (!originalName.endsWith('.ebbl')) {
-      throw new Error(`El archivo debe tener extensión .ebbl: ${originalName}`)
+    if (isEncryptedEswordFile(originalName)) {
+      throw new Error(
+        `"${originalName}" es una biblia e-Sword cifrada (.bblx) y no se puede leer. Usa la versión .bbli.`
+      )
+    }
+    if (!isSupportedBibleFile(originalName)) {
+      throw new Error(
+        `Formato no soportado: ${originalName}. Extensiones válidas: ${SUPPORTED_BIBLE_EXTENSIONS.join(', ')}`
+      )
     }
 
-    const bibleMetadata = await this.getBibleMetadata(sourcePath, true)
-    if (!bibleMetadata) {
-      throw new Error(`El archivo no es una biblia válida: ${originalName}`)
+    let bibleMetadata: { name: string; language: string; version: string }
+    try {
+      bibleMetadata = await this.getBibleMetadata(sourcePath, true)
+      const probe = createBibleAdapter(sourcePath)
+      try {
+        if (probe.countVerses() === 0) throw new Error('sin versículos')
+      } finally {
+        probe.close()
+      }
+    } catch (e: any) {
+      throw new Error(`El archivo no es una biblia válida: ${originalName} (${e?.message ?? e})`)
     }
 
     const currentBibles = await this.getAvalableBibles()
@@ -251,23 +265,38 @@ export class BibleManagmentService {
       fs.mkdirSync(targetDir, { recursive: true })
     }
 
-    let finalPath = path.join(targetDir, originalName)
+    const ext = path.extname(originalName)
+    const baseName = path.basename(originalName, ext)
+    // El id de una biblia es el nombre sin extensión: no puede repetirse entre formatos.
+    const idTaken = (id: string) =>
+      SUPPORTED_BIBLE_EXTENSIONS.some((e) => fs.existsSync(path.join(targetDir, id + e)))
+    let id = baseName
     let counter = 1
-    while (fs.existsSync(finalPath)) {
-      const nameWithoutExt = originalName.replace('.ebbl', '')
-      finalPath = path.join(targetDir, `${nameWithoutExt}-${counter}.ebbl`)
-      counter++
+    while (idTaken(id)) {
+      id = `${baseName}-${counter++}`
     }
+    const finalPath = path.join(targetDir, id + ext)
 
     await fs.promises.copyFile(sourcePath, finalPath)
     const stats = fs.statSync(finalPath)
     const finalFileName = path.basename(finalPath)
 
     return {
-      name: finalFileName.replace('.ebbl', ''),
+      name: bibleIdFromFileName(finalFileName),
       fileName: finalFileName,
       filePath: finalPath,
       fileSize: stats.size
     }
+  }
+
+  /** Elimina el archivo de una biblia. RVR1960 se protege: de ella salen el esquema y los nombres de libro. */
+  async deleteBible(version: string) {
+    if (!version) throw new Error('Falta la versión a eliminar')
+    if (version === 'RVR1960') {
+      throw new Error('Reina Valera 1960 es la biblia base de la app y no se puede eliminar')
+    }
+    const filePath = resolveBiblePath(version)
+    await fs.promises.unlink(filePath)
+    return { version }
   }
 }

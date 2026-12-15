@@ -13,8 +13,7 @@ export const mediaAPI = {
     ipcRenderer.invoke('media:select-files', type),
   getServerPort: (): Promise<number> => ipcRenderer.invoke('get-media-server-port'),
   getPathForFile: (file: File): string => webUtils.getPathForFile(file),
-  selectBibleFiles: (): Promise<{ fileName: string; bytes: number[]; fileSize: number }[]> =>
-    ipcRenderer.invoke('bible:select-bible-file'),
+  selectBibleFiles: (): Promise<string[]> => ipcRenderer.invoke('bible:select-bible-file'),
   selectDictionaryFiles: (): Promise<string[]> => ipcRenderer.invoke('dictionary:select-files'),
   selectDirectory: (): Promise<string | null> =>
     ipcRenderer.invoke('media:select-directory'),

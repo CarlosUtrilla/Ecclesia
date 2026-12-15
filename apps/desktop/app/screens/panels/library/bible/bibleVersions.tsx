@@ -4,6 +4,12 @@ import { Input } from '@/ui/input'
 import { Check, Search } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { Api } from '@ecclesia/queries'
+import { toast } from 'sonner'
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@/ui/context-menu'
+
+const BASE_VERSION = 'RVR1960'
 
 type Props = {
   selectedVersion: string
@@ -13,6 +19,19 @@ type Props = {
 export default function BibleVersions({ selectedVersion, setSelectedVersion }: Props) {
   const { data: availableBibles = [] } = useBibleVersions()
   const [searchQuery, setSearchQuery] = useState('')
+  const queryClient = useQueryClient()
+
+  const handleDelete = async (version: string, name: string) => {
+    if (!window.confirm(`¿Eliminar la biblia "${name}"? Se borra su archivo de la app.`)) return
+    try {
+      await Api.fetch.bible.deleteBible({ body: { version } })
+      await queryClient.invalidateQueries({ queryKey: ['bible'] })
+      if (selectedVersion === version) setSelectedVersion(BASE_VERSION)
+      toast.success(`"${name}" eliminada`)
+    } catch (error) {
+      toast.error((error as Error).message || 'No se pudo eliminar la biblia')
+    }
+  }
 
   const groupedBibles = availableBibles.reduce(
     (groups: Record<string, typeof availableBibles>, bible) => {
@@ -36,7 +55,10 @@ export default function BibleVersions({ selectedVersion, setSelectedVersion }: P
           language.toLowerCase().includes(searchQuery.toLowerCase())
       )
       if (filteredBibles.length > 0) {
-        filtered[language] = filteredBibles
+        // Reina Valera 1960 va primero: es la más usada.
+        filtered[language] = [...filteredBibles].sort(
+          (a, b) => Number(b.version === BASE_VERSION) - Number(a.version === BASE_VERSION)
+        )
       }
       return filtered
     },
@@ -79,8 +101,9 @@ export default function BibleVersions({ selectedVersion, setSelectedVersion }: P
                 {/* Lista de biblias */}
                 <div>
                   {bibles.map((bible) => (
+                    <ContextMenu key={bible.version}>
+                      <ContextMenuTrigger asChild>
                     <button
-                      key={bible.version}
                       onClick={() => setSelectedVersion(bible.version)}
                       className={cn(
                         'w-full cursor-pointer text-left px-2 py-1.5 hover:bg-accent transition-colors text-xs',
@@ -97,6 +120,16 @@ export default function BibleVersions({ selectedVersion, setSelectedVersion }: P
                         )}
                       </div>
                     </button>
+                      </ContextMenuTrigger>
+                      <ContextMenuContent>
+                        <ContextMenuItem
+                          disabled={bible.version === BASE_VERSION}
+                          onClick={() => handleDelete(bible.version, bible.name)}
+                        >
+                          Eliminar biblia
+                        </ContextMenuItem>
+                      </ContextMenuContent>
+                    </ContextMenu>
                   ))}
                 </div>
               </div>

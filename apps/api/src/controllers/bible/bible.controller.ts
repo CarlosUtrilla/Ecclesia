@@ -9,6 +9,7 @@ import BibleService from './bible.service'
 import { BibleManagmentService } from './bibleManagment.service'
 import { RequestHandler } from '../../utils/RequestHandler'
 import { UsingMulter } from '../../decorators/multerDecorator'
+import * as path from 'path'
 import { UpdateQueryKey } from '../../decorators/UpdateQueryKey.decorator'
 class BibleController {
   private BibleService = new BibleService()
@@ -52,6 +53,28 @@ class BibleController {
     return Promise.all(
       targetFiles.map((f) => this.BibleManagmentService.importBibleFile(f?.path, f?.originalname))
     )
+  }
+
+  @UpdateQueryKey(['bible'])
+  async deleteBible({ body }: RequestHandler<{ version: string }>) {
+    return this.BibleManagmentService.deleteBible(body.version)
+  }
+
+  /** Importa por ruta local (sin subir los bytes): las biblias e-Sword pesan decenas de MB. */
+  @UpdateQueryKey(['bible'])
+  async importBibleFiles({
+    body
+  }: RequestHandler<{ paths: string[] }>): Promise<{ imported: ImportBibleResult[]; errors: string[] }> {
+    const imported: ImportBibleResult[] = []
+    const errors: string[] = []
+    for (const filePath of body.paths ?? []) {
+      try {
+        imported.push(await this.BibleManagmentService.importBibleFile(filePath, path.basename(filePath)))
+      } catch (e: any) {
+        errors.push(e?.message ?? String(e))
+      }
+    }
+    return { imported, errors }
   }
 }
 

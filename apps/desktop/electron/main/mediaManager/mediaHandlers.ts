@@ -134,33 +134,13 @@ export function registerMediaHandlers() {
     return result.canceled ? [] : result.filePaths
   })
 
-  // Diálogo para seleccionar archivos .ebbl (Biblia)
+  // Diálogo para elegir biblias (.ebbl propias o .bbli de e-Sword); devuelve rutas, no contenido.
+  // Las .bblx de e-Sword van cifradas, por eso no se ofrecen.
   ipcMain.handle('bible:select-bible-file', async () => {
     const result = await dialog.showOpenDialog({
       properties: ['openFile', 'multiSelections'],
-      filters: [
-        {
-          name: 'Archivos de Biblia',
-          extensions: ['ebbl']
-        }
-      ]
+      filters: [{ name: 'Archivos de Biblia', extensions: ['ebbl', 'bbli'] }]
     })
-
-    if (result.canceled) {
-      return []
-    }
-
-    const files = await Promise.all(
-      result.filePaths.map(async (filePath) => {
-        const buffer = await fs.promises.readFile(filePath)
-        return {
-          fileName: path.basename(filePath),
-          bytes: new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength),
-          fileSize: buffer.length
-        }
-      })
-    )
-
-    return files
+    return result.canceled ? [] : result.filePaths
   })
 }
