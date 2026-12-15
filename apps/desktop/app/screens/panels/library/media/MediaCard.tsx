@@ -66,6 +66,7 @@ export function MediaCard({
         order: 0,
         type: 'MEDIA',
         accessData: String(media.id),
+        formatting: null,
         scheduleId: -1,
         updatedAt: new Date(),
         deletedAt: null

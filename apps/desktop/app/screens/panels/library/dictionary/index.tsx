@@ -80,6 +80,7 @@ export default function DictionaryPanel() {
         id: generateUniqueId(),
         type: 'DICTIONARY',
         accessData: buildDictionaryAccessData(hit),
+        formatting: null,
         order: -1,
         scheduleId: -1,
         updatedAt: new Date(),

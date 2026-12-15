@@ -281,6 +281,7 @@ export default function ViewVerses({
       {
         type: 'BIBLE',
         accessData: buildBibleAccessData({
+        formatting: null,
           bookId: bookAccessId,
           chapter,
           verseRange,

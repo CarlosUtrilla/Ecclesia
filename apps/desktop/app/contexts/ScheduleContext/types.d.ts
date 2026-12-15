@@ -62,6 +62,7 @@ type IScheduleContext = {
   presentations: PresentationResponseDTO[]
   addItemToSchedule: (item: AddItemToSchedule) => void
   updateItemAccessData: (itemId: string, accessData: string) => void
+  updateItemFormatting: (itemId: string, formatting: string | null) => void
   deleteItemFromSchedule: (index: number) => void
   reorderItems: (activeId: string, overId: string) => void
   reorderInMainSchedule: (activeId: string, overId: string) => void

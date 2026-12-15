@@ -83,6 +83,7 @@ export interface SocketEventMap {
       order: number
       type: string
       accessData: string
+      formatting?: string | null
       scheduleId: number
       updatedAt: string
       deletedAt: string | null

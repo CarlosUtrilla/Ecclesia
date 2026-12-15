@@ -164,6 +164,7 @@ export default function ChurchCountdownDialog({ open, onOpenChange, editItem }: 
       id: generateUniqueId(),
       type: 'TIMER',
       accessData: encodeTimerAccessData(started),
+      formatting: null,
       order: -1,
       scheduleId: -1,
       updatedAt: new Date(),

@@ -56,6 +56,7 @@ export const ScheduleProvider = ({ children }: PropsWithChildren) => {
         dateTo: payload.dateTo ? new Date(payload.dateTo) : null,
         items: payload.items.map((item) => ({
           ...item,
+          formatting: item.formatting ?? null,
           scheduleId: item.scheduleId ?? -1,
           updatedAt: new Date(item.updatedAt),
           deletedAt: item.deletedAt ? new Date(item.deletedAt) : null
@@ -93,6 +94,7 @@ export const ScheduleProvider = ({ children }: PropsWithChildren) => {
         order: item.order,
         type: item.type,
         accessData: item.accessData,
+        formatting: item.formatting ?? null,
         scheduleId: item.scheduleId,
         updatedAt: item.updatedAt instanceof Date ? item.updatedAt.toISOString() : String(item.updatedAt),
         deletedAt: item.deletedAt instanceof Date ? item.deletedAt.toISOString() : null
@@ -166,6 +168,7 @@ export const ScheduleProvider = ({ children }: PropsWithChildren) => {
         order: 0, // Se recalcula abajo
         type: item.type,
         accessData: String(item.accessData),
+        formatting: null,
         scheduleId: formData.id || -1,
         updatedAt: new Date(),
         deletedAt: null
@@ -229,6 +232,17 @@ export const ScheduleProvider = ({ children }: PropsWithChildren) => {
   }
 
   // Alias para compatibilidad con DnD
+  const updateItemFormatting = useCallback(
+    (itemId: string, formatting: string | null) => {
+      const updatedItems = formData.items.map((it) =>
+        it.id === itemId ? { ...it, formatting, updatedAt: new Date() } : it
+      )
+      form.setValue('items', updatedItems, { shouldDirty: true })
+      Api.socket.emit.scheduleStateUpdate(serializeScheduleState())
+    },
+    [formData.items, form, serializeScheduleState]
+  )
+
   const reorderInMainSchedule = reorderItems
 
   // Función para persistir cambios en la base de datos
@@ -245,10 +259,11 @@ export const ScheduleProvider = ({ children }: PropsWithChildren) => {
       if (scheduleData.id) {
         // Actualizar schedule existente (incluyendo items)
         // Filtrar campos válidos para items
-        const items = (scheduleData.items || []).map(({ order, type, accessData, deletedAt }) => ({
+        const items = (scheduleData.items || []).map(({ order, type, accessData, formatting, deletedAt }) => ({
           order,
           type,
           accessData,
+          formatting: formatting ?? null,
           deletedAt: deletedAt ?? null
         }))
         await Api.fetch.schedule.updateSchedule({
@@ -264,10 +279,11 @@ export const ScheduleProvider = ({ children }: PropsWithChildren) => {
         })
       } else {
         // Crear nuevo schedule con items
-        const items = (scheduleData.items || []).map(({ order, type, accessData, deletedAt }) => ({
+        const items = (scheduleData.items || []).map(({ order, type, accessData, formatting, deletedAt }) => ({
           order,
           type,
           accessData,
+          formatting: formatting ?? null,
           deletedAt: deletedAt ?? null
         }))
         const created = await Api.fetch.schedule.createSchedule({
@@ -344,6 +360,7 @@ export const ScheduleProvider = ({ children }: PropsWithChildren) => {
         presentations,
         addItemToSchedule,
         updateItemAccessData,
+        updateItemFormatting,
         deleteItemFromSchedule,
         reorderItems,
         reorderInMainSchedule,

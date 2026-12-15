@@ -222,6 +222,10 @@ model ScheduleItem {
    * - Para GROUP: el id del ScheduleGroupTemplate.
    */
   accessData String
+  /**
+   * JSON con énfasis de texto por versículo (solo BIBLE). Ver lib/bibleFormatting.ts.
+   */
+  formatting String?
   scheduleId Int
   schedule   Schedule         @relation(fields: [scheduleId], references: [id])
   updatedAt  DateTime         @default(now()) @updatedAt

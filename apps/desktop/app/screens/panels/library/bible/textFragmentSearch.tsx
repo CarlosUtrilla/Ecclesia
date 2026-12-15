@@ -93,6 +93,7 @@ export default function TextFragmentSearch({ defaultVersion }: Props) {
     showItemOnLiveScreen({
       type: 'BIBLE',
       accessData: buildBibleAccessData({
+      formatting: null,
         bookId,
         chapter: verse.chapter,
         verseRange: String(verse.verse),

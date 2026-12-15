@@ -1,7 +1,7 @@
 import { PresentationViewItems } from '@/ui/PresentationView/types'
 import { useLive } from '@/contexts/ScheduleContext/utils/liveContext'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
-import { cn } from '@/lib/utils'
+import { cn, sanitizeHTML } from '@/lib/utils'
 import { useRef } from 'react'
 
 type Props = {
@@ -44,7 +44,10 @@ export default function RenderBibleVerses({ data }: Props) {
           <div className="font-semibold text-muted-foreground w-7 text-center text-sm select-none">
             {verse?.verse}
           </div>
-          <div className="flex-1 pr-1.5 text-sm select-none">{text}</div>
+          <div
+            className="flex-1 pr-1.5 text-sm select-none"
+            dangerouslySetInnerHTML={{ __html: sanitizeHTML(text ?? '') }}
+          />
         </div>
       ))}
     </div>

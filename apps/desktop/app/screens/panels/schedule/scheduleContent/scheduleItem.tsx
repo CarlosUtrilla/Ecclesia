@@ -17,11 +17,12 @@ import { useSortable } from '@dnd-kit/sortable'
 import { useDroppable, useDndContext } from '@dnd-kit/core'
 import { CSS } from '@dnd-kit/utilities'
 import type { ScheduleItem } from '@ecclesia/api'
-import { BookOpen, Pencil, Radio, Trash2 } from 'lucide-react'
+import { BookOpen, Highlighter, Pencil, Radio, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Api } from '@ecclesia/queries'
 import { Tooltip } from '@/ui/tooltip'
 import PreviewSchedule from './previewSchedule'
+import BibleFormatDialog from './bibleFormatDialog'
 import { PresentationViewItems } from '@/ui/PresentationView/types'
 import { buildBibleAccessData, parseBibleAccessData } from '../../library/bible/accessData'
 import { parseTimerAccessData } from '@/lib/timerAccessData'
@@ -106,6 +107,7 @@ export function ScheduleItemComponent({
   const [itemContent, setItemContent] = useState<PresentationViewItems[] | null>(null)
   const [fallbackLabel, setFallbackLabel] = useState<string | null>(null)
   const [timerEditOpen, setTimerEditOpen] = useState(false)
+  const [formatOpen, setFormatOpen] = useState(false)
 
   // Label reactivo: se actualiza cuando cambian songs/media/presentations
   const label = useMemo(() => {
@@ -413,6 +415,12 @@ export function ScheduleItemComponent({
                 Editar
               </ContextMenuItem>
             )}
+            {bibleAccess && (
+              <ContextMenuItem onClick={() => setFormatOpen(true)}>
+                <Highlighter className="h-4 w-4" />
+                Dar énfasis al texto
+              </ContextMenuItem>
+            )}
             {bibleAccess && availableBibles.length > 0 && (
               <ContextMenuSub>
                 <ContextMenuSubTrigger>
@@ -467,6 +475,9 @@ export function ScheduleItemComponent({
             onOpenChange={setTimerEditOpen}
             editItem={item}
           />
+        ) : null}
+        {bibleAccess ? (
+          <BibleFormatDialog item={item} open={formatOpen} onOpenChange={setFormatOpen} />
         ) : null}
         <InsertionIndicator visible={isOver && isExternalDrag} animated={isExternalDrag} />
       </div>

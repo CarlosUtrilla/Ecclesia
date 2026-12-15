@@ -1,3 +1,4 @@
+import { applyFormattingToChunks, getVersionFormatting } from '@/lib/bibleFormatting'
 import { useQuery } from '@tanstack/react-query'
 import { ScheduleSchemaType } from '../schema'
 import type { ScheduleItem } from '@ecclesia/api'
@@ -273,8 +274,12 @@ export const useIndexDataItems = (currentSchedule: ScheduleSchemaType) => {
           }
         })
 
+        const formatting = getVersionFormatting(item.formatting, version)
         const content = texts.flatMap((text) => {
-          const chunks = splitLongBibleVerse(text.text, maxChunkLength)
+          const chunks = applyFormattingToChunks(
+            splitLongBibleVerse(text.text, maxChunkLength),
+            formatting[String(text.verse)]
+          )
 
           return chunks.map((chunkText, chunkIndex) => ({
             id: `bible-${book_id}-${chapter}-${text.verse}-${chunkIndex}`,
