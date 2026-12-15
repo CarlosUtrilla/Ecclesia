@@ -1,11 +1,13 @@
 import {
   ArrowRight,
   BookPlus,
+  Brush,
   Circle,
   FileImage,
   Film,
   Minus,
   Plus,
+  RefreshCw,
   Square,
   TextCursorInput,
   Triangle
@@ -18,6 +20,10 @@ type Props = {
   onOpenBiblePicker: () => void
   onInsertMedia: () => void
   onImportCanvaSlides: () => void
+  /** Solo se pasa cuando Canva está conectado. */
+  onImportFromCanva?: () => void
+  /** Solo se pasa cuando la presentación tiene diapositivas importadas desde Canva. */
+  onSyncWithCanva?: () => void
   onInsertShape: (shapeType: PresentationShapeType) => void
 }
 
@@ -26,6 +32,8 @@ export default function InsertTabContent({
   onOpenBiblePicker,
   onInsertMedia,
   onImportCanvaSlides,
+  onImportFromCanva,
+  onSyncWithCanva,
   onInsertShape
 }: Props) {
   return (
@@ -69,6 +77,28 @@ export default function InsertTabContent({
         <Film className="size-4" />
         Importar Canva (MP4/ZIP)
       </Button>
+      {onImportFromCanva ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full h-10 justify-start gap-3"
+          onClick={onImportFromCanva}
+        >
+          <Brush className="size-4" />
+          Importar desde Canva
+        </Button>
+      ) : null}
+      {onSyncWithCanva ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full h-10 justify-start gap-3"
+          onClick={onSyncWithCanva}
+        >
+          <RefreshCw className="size-4" />
+          Sincronizar con Canva
+        </Button>
+      ) : null}
 
       <span className="mt-2 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
         Formas

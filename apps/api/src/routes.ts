@@ -11,6 +11,7 @@ import { PresentationsController } from './controllers/presentations/presentatio
 import StageScreenConfigController from './controllers/stageScreenConfig/stageScreenConfig.controller'
 import { OplogController } from './controllers/sync-oplog/oplog.controller'
 import AiController from './controllers/ai/ai.controller'
+import { CanvaController } from './controllers/canva/canva.controller'
 
 export const routes = {
   settings: SettingsController,
@@ -26,4 +27,5 @@ export const routes = {
   stageScreenConfig: StageScreenConfigController,
   oplog: OplogController,
   ai: AiController,
+  canva: CanvaController,
 }

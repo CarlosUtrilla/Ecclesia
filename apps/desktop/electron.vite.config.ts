@@ -53,7 +53,9 @@ export default defineConfig({
     define: {
       __GH_TOKEN__: JSON.stringify(process.env['GH_TOKEN'] ?? ''),
       __GOOGLE_CLIENT_ID__: JSON.stringify(process.env['GOOGLE_DRIVE_CLIENT_ID'] ?? ''),
-      __GOOGLE_CLIENT_SECRET__: JSON.stringify(process.env['GOOGLE_DRIVE_CLIENT_SECRET'] ?? '')
+      __GOOGLE_CLIENT_SECRET__: JSON.stringify(process.env['GOOGLE_DRIVE_CLIENT_SECRET'] ?? ''),
+      __CANVA_CLIENT_ID__: JSON.stringify(process.env['CANVA_CLIENT_ID'] ?? ''),
+      __CANVA_CLIENT_SECRET__: JSON.stringify(process.env['CANVA_CLIENT_SECRET'] ?? '')
     },
     build: {
       lib: {

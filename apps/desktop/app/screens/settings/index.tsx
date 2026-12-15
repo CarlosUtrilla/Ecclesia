@@ -1,6 +1,17 @@
 import { useState, useEffect } from 'react'
 import { Button } from '@/ui/button'
-import { CloudCog, ImagePlay, Info, MonitorUp, Palette, Settings, Sparkles, X } from 'lucide-react'
+import {
+  Brush,
+  CloudCog,
+  ImagePlay,
+  Info,
+  MonitorUp,
+  Palette,
+  Settings,
+  Sparkles,
+  X
+} from 'lucide-react'
+import CanvaSettingsSection from './components/canvaSettingsSection'
 import ColorSettingsSection from './components/colorSettingsSection'
 import SyncSettingsSection from './components/syncSettingsSection'
 import LogoFallbackSection from './components/logoFallbackSection'
@@ -16,6 +27,7 @@ type SettingsSection =
   | 'about'
   | 'remoteControlMode'
   | 'ai'
+  | 'canva'
 
 export default function SettingsScreen() {
   const [activeSection, setActiveSection] = useState<SettingsSection>(() => {
@@ -24,7 +36,7 @@ export default function SettingsScreen() {
     if (queryIdx !== -1) {
       const params = new URLSearchParams(hash.slice(queryIdx))
       const section = params.get('section')
-      if (section && ['colors', 'sync', 'logoFallback', 'about', 'remoteControlMode', 'ai'].includes(section)) {
+      if (section && ['colors', 'sync', 'logoFallback', 'about', 'remoteControlMode', 'ai', 'canva'].includes(section)) {
         return section as SettingsSection
       }
     }
@@ -33,7 +45,7 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     const handler = (_e: Electron.IpcRendererEvent, section: string) => {
-      if (['colors', 'sync', 'logoFallback', 'about', 'remoteControlMode', 'ai'].includes(section)) {
+      if (['colors', 'sync', 'logoFallback', 'about', 'remoteControlMode', 'ai', 'canva'].includes(section)) {
         setActiveSection(section as SettingsSection)
       }
     }
@@ -91,6 +103,14 @@ export default function SettingsScreen() {
         </Button>
 
         <Button
+          variant={activeSection === 'canva' ? 'secondary' : 'ghost'}
+          className="justify-start"
+          onClick={() => setActiveSection('canva')}
+        >
+          <Brush className="size-4" /> Canva
+        </Button>
+
+        <Button
           variant={activeSection === 'about' ? 'secondary' : 'ghost'}
           className="justify-start"
           onClick={() => setActiveSection('about')}
@@ -117,6 +137,7 @@ export default function SettingsScreen() {
           {activeSection === 'about' ? <AboutSection /> : null}
           {activeSection === 'remoteControlMode' ? <RemoteControl /> : null}
           {activeSection === 'ai' ? <AISettingsSection /> : null}
+          {activeSection === 'canva' ? <CanvaSettingsSection /> : null}
         </div>
       </main>
     </div>

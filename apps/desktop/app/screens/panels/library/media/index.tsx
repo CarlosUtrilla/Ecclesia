@@ -8,7 +8,8 @@ import {
   List,
   ClipboardPaste,
   ArrowLeft,
-  Home
+  Home,
+  Brush
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/ui/button'
@@ -35,6 +36,9 @@ import { formatFileSize, stripFilesPrefix, buildFolderPath, normalizeFolder } fr
 import { toast } from 'sonner'
 import { Api } from '@ecclesia/queries'
 import { ScrollArea } from '@/ui/scroll-area'
+import { useQueryClient } from '@tanstack/react-query'
+import { useCanvaStatus } from '../../../../hooks/useCanvaStatus'
+import { CanvaImportDialog, CanvaImportResult } from '../../../components/canva/CanvaImportDialog'
 
 export default function MediaLibrary() {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -42,6 +46,9 @@ export default function MediaLibrary() {
   const [currentFolder, setCurrentFolder] = useState<string | null>(null)
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
   const [showNewFolderDialog, setShowNewFolderDialog] = useState(false)
+  const [showCanvaImport, setShowCanvaImport] = useState(false)
+  const { isConnected: isCanvaConnected } = useCanvaStatus()
+  const queryClient = useQueryClient()
   const [newFolderName, setNewFolderName] = useState('')
   const [showRenameDialog, setShowRenameDialog] = useState(false)
   const [renameTarget, setRenameTarget] = useState<{
@@ -179,6 +186,17 @@ export default function MediaLibrary() {
         description: error instanceof Error ? error.message : 'Error desconocido'
       })
     }
+  }
+
+  const handleCanvaImported = (result: CanvaImportResult) => {
+    queryClient.invalidateQueries({ queryKey: ['media'] })
+    queryClient.invalidateQueries({ queryKey: ['folders'] })
+    const count = result.items.length
+    toast.success(
+      count === 1
+        ? 'Diseño de Canva importado'
+        : `${count} archivos de Canva importados${result.folder ? ` en «${result.folder.split('/').pop()}»` : ''}`
+    )
   }
 
   const handleDelete = async (media: Media) => {
@@ -503,6 +521,19 @@ export default function MediaLibrary() {
               <Plus className="h-6 w-6" />
             </Button>
           </Tooltip>
+          {isCanvaConnected ? (
+            <Tooltip content="Importar desde Canva">
+              <Button
+                onClick={() => setShowCanvaImport(true)}
+                size="sm"
+                variant="ghost"
+                className="h-8 w-8 p-0"
+                disabled={loading}
+              >
+                <Brush className="h-6 w-6" />
+              </Button>
+            </Tooltip>
+          ) : null}
           <Tooltip content="Importar presentación PPTX...">
             <Button
               onClick={handleImportPptx}
@@ -628,6 +659,13 @@ export default function MediaLibrary() {
         }}
         onFolderNameChange={setNewFolderName}
         onCreate={handleCreateFolder}
+      />
+
+      <CanvaImportDialog
+        open={showCanvaImport}
+        onOpenChange={setShowCanvaImport}
+        currentFolder={currentFolder}
+        onImported={handleCanvaImported}
       />
 
       <RenameDialog

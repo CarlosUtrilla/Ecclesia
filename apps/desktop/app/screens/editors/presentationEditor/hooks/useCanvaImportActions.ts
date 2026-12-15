@@ -2,14 +2,6 @@ import { UseFormSetValue } from 'react-hook-form'
 import { Dispatch, SetStateAction } from 'react'
 import { PresentationFormValues } from '../schema'
 import {
-  BASE_CANVAS_HEIGHT,
-  BASE_CANVAS_WIDTH,
-  createMediaSlide,
-  parseCanvasItemStyle,
-  buildCanvasItemStyle,
-  withVideoLiveBehavior
-} from '../utils/slideUtils'
-import {
   CanvaResolvedAsset,
   extractCanvaSlideNumber,
   getCanvaSourceKeyFromMp4Path,
@@ -19,6 +11,13 @@ import {
   sortCanvaResolvedAssets
 } from '../utils/canvaImport'
 import { Api } from '@ecclesia/queries'
+import {
+  CANVA_API_SOURCE_PREFIX,
+  mergeCanvaAssetsIntoSlides,
+  replaceCanvaDesignSlides
+} from '../utils/canvaSlides'
+import type { CanvaImportResult } from '../../../components/canva/CanvaImportDialog'
+
 
 type Params = {
   slides: PresentationFormValues['slides']
@@ -31,51 +30,28 @@ type Params = {
 export default function useCanvaImportActions(params: Params) {
   const { slides, globalThemeId, setValue, setSelectedSlideIndex, setSelectedItemId } = params
 
-  const createCanvaFullSlide = (mediaId: number, themeId?: number | null) => {
-    const baseSlide = withVideoLiveBehavior(createMediaSlide(mediaId, themeId), 'auto')
-    const baseItem = baseSlide.items[0]
+  type ImportedAsset = { mediaId: number; sourceKey: string; slideNumber: number | null }
+  type VideoPlayback = { autoplay: boolean; loop: boolean }
 
-    if (!baseItem) {
-      return {
-        ...baseSlide,
-        textStyle: {
-          ...baseSlide.textStyle,
-          mediaWidth: 100,
-          mediaHeight: 100,
-          offsetX: 0,
-          offsetY: 0
-        }
-      }
-    }
+  /** Inserta/actualiza diapositivas por "slot" (origen + número de página). Devuelve cuántas cambiaron. */
+  const applyAssetsToSlides = (
+    importedAssets: ImportedAsset[],
+    playback?: VideoPlayback,
+    dropBlankInitialSlide = false
+  ) => {
+    const { slides: nextSlides, updatedSlidesCount, appendedSlidesCount } =
+      mergeCanvaAssetsIntoSlides(slides, importedAssets, {
+        playback,
+        globalThemeId,
+        dropBlankInitialSlide
+      })
 
-    const currentStyle = parseCanvasItemStyle(baseItem.customStyle, 'MEDIA')
-    const fullStyle = buildCanvasItemStyle(
-      {
-        ...currentStyle,
-        x: 0,
-        y: 0,
-        width: BASE_CANVAS_WIDTH,
-        height: BASE_CANVAS_HEIGHT
-      },
-      'MEDIA'
-    )
+    setValue('slides', nextSlides, { shouldDirty: true })
+    const lastSlide = nextSlides[nextSlides.length - 1]
+    setSelectedSlideIndex(nextSlides.length - 1)
+    setSelectedItemId(lastSlide?.items?.[0]?.id)
 
-    return {
-      ...baseSlide,
-      items: [
-        {
-          ...baseItem,
-          customStyle: fullStyle
-        }
-      ],
-      textStyle: {
-        ...baseSlide.textStyle,
-        mediaWidth: 100,
-        mediaHeight: 100,
-        offsetX: 0,
-        offsetY: 0
-      }
-    }
+    return { updatedSlidesCount, appendedSlidesCount }
   }
 
   const importCanvaAssetsAsSlides = async () => {
@@ -196,66 +172,7 @@ export default function useCanvaImportActions(params: Params) {
       return
     }
 
-    const nextSlides = [...slides]
-    const canvaSlotToIndex = new Map<string, number>()
-
-    for (let index = 0; index < nextSlides.length; index += 1) {
-      const slide = nextSlides[index]
-      if (!slide.canvaSourceKey || !slide.canvaSlideNumber) continue
-      canvaSlotToIndex.set(
-        `${slide.canvaSourceKey.toLowerCase()}::${slide.canvaSlideNumber}`,
-        index
-      )
-    }
-
-    let updatedSlidesCount = 0
-    let appendedSlidesCount = 0
-
-    for (const asset of importedAssets) {
-      const hasStableSlot = asset.slideNumber !== null
-      const slotKey = hasStableSlot ? `${asset.sourceKey}::${asset.slideNumber}` : ''
-      const existingIndex = hasStableSlot ? canvaSlotToIndex.get(slotKey) : undefined
-
-      if (existingIndex !== undefined) {
-        const currentSlide = nextSlides[existingIndex]
-        const replacement = createCanvaFullSlide(
-          asset.mediaId,
-          currentSlide.themeId ?? globalThemeId
-        )
-
-        nextSlides[existingIndex] = {
-          ...replacement,
-          id: currentSlide.id,
-          themeId: currentSlide.themeId ?? globalThemeId ?? null,
-          transitionSettings: currentSlide.transitionSettings || replacement.transitionSettings,
-          videoLoop: currentSlide.videoLoop === true,
-          videoLiveBehavior: currentSlide.videoLiveBehavior || replacement.videoLiveBehavior,
-          canvaSourceKey: asset.sourceKey,
-          canvaSlideNumber: asset.slideNumber ?? undefined
-        }
-        updatedSlidesCount += 1
-        continue
-      }
-
-      const created = createCanvaFullSlide(asset.mediaId, globalThemeId)
-      const createdWithCanvaMeta = {
-        ...created,
-        canvaSourceKey: asset.sourceKey,
-        canvaSlideNumber: asset.slideNumber ?? undefined
-      }
-
-      nextSlides.push(createdWithCanvaMeta)
-      appendedSlidesCount += 1
-
-      if (hasStableSlot) {
-        canvaSlotToIndex.set(slotKey, nextSlides.length - 1)
-      }
-    }
-
-    setValue('slides', nextSlides, { shouldDirty: true })
-    const lastSlide = nextSlides[nextSlides.length - 1]
-    setSelectedSlideIndex(nextSlides.length - 1)
-    setSelectedItemId(lastSlide?.items?.[0]?.id)
+    const { updatedSlidesCount, appendedSlidesCount } = applyAssetsToSlides(importedAssets)
 
     const skippedByFormat = rejectedFiles.length
     const importedCount = importedAssets.length
@@ -296,5 +213,29 @@ export default function useCanvaImportActions(params: Params) {
     alert(parts.join(' '))
   }
 
-  return { importCanvaAssetsAsSlides }
+  /**
+   * Aplica el resultado de una importación directa desde Canva (API) a las diapositivas.
+   * Con `replace` (sincronizar) las diapositivas del diseño pasan a ser exactamente las recibidas.
+   */
+  const applyCanvaImportResult = (
+    result: CanvaImportResult,
+    playback?: VideoPlayback,
+    replace = false
+  ) => {
+    const sourceKey = `${CANVA_API_SOURCE_PREFIX}${result.design.id}`
+    const assets: ImportedAsset[] = result.items.map((item) => ({
+      mediaId: Number(item.media.id),
+      sourceKey,
+      slideNumber: item.page
+    }))
+    if (!replace) return { ...applyAssetsToSlides(assets, playback, true), removedSlidesCount: 0 }
+
+    const merged = replaceCanvaDesignSlides(slides, assets, { playback, globalThemeId })
+    setValue('slides', merged.slides, { shouldDirty: true })
+    setSelectedSlideIndex(0)
+    setSelectedItemId(merged.slides[0]?.items?.[0]?.id)
+    return merged
+  }
+
+  return { importCanvaAssetsAsSlides, applyCanvaImportResult }
 }

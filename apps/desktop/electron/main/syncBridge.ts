@@ -2,7 +2,7 @@ import http from 'http'
 
 const API_BASE = 'http://127.0.0.1:7777'
 
-async function apiRequest(method: string, path: string, body?: unknown): Promise<unknown> {
+export async function apiRequest(method: string, path: string, body?: unknown): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const url = new URL(path, API_BASE)
     const data = body ? JSON.stringify(body) : undefined

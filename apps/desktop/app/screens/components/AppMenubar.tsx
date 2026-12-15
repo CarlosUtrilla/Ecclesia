@@ -15,6 +15,7 @@ import {
 import {
   ArrowLeftRight,
   BookOpen,
+  Brush,
   Captions,
   Download,
   MonitorPlay,
@@ -34,6 +35,16 @@ import SongImporter from '@/screens/panels/library/songs/songImporter'
 import ChurchCountdownDialog from './ChurchCountdownDialog'
 import ObsTextOutputDialog from './ObsTextOutputDialog'
 import NdiOutputDialog from './NdiOutputDialog'
+import { CanvaImportDialog, CanvaImportResult } from './canva/CanvaImportDialog'
+import { useCanvaStatus } from '../../hooks/useCanvaStatus'
+import { useQueryClient } from '@tanstack/react-query'
+import { Api } from '@ecclesia/queries'
+import {
+  buildCanvaSlides,
+  findPresentationForCanvaDesign,
+  syncPresentationWithCanva
+} from '../editors/presentationEditor/utils/canvaSlides'
+import { toast } from 'sonner'
 
 type ExportResourceType = 'songs' | 'themes'
 
@@ -44,6 +55,43 @@ export default function AppMenubar() {
   const [countdownOpen, setCountdownOpen] = useState(false)
   const [obsOutputOpen, setObsOutputOpen] = useState(false)
   const [ndiOutputOpen, setNdiOutputOpen] = useState(false)
+  const [canvaImportOpen, setCanvaImportOpen] = useState(false)
+  const { isConnected: isCanvaConnected } = useCanvaStatus()
+  const queryClient = useQueryClient()
+
+  const handleCanvaImported = async (result: CanvaImportResult) => {
+    queryClient.invalidateQueries({ queryKey: ['media'] })
+    queryClient.invalidateQueries({ queryKey: ['folders'] })
+    if (result.destination === 'presentation' && result.existingPresentationId) {
+      const presentations = await Api.fetch.presentations.getPresentations({ body: {} })
+      const existing = presentations.find((item) => item.id === result.existingPresentationId)
+      if (existing) {
+        const merged = await syncPresentationWithCanva(existing, result)
+        queryClient.invalidateQueries({ queryKey: ['presentations'] })
+        toast.success(
+          `«${existing.title}» sincronizada: ${merged.updatedSlidesCount} actualizada(s), ${merged.appendedSlidesCount} nueva(s), ${merged.removedSlidesCount} eliminada(s)`
+        )
+        return
+      }
+    }
+    if (result.destination === 'presentation') {
+      const slides = buildCanvaSlides(
+        result.design.id,
+        result.items.map((item) => ({ page: item.page, mediaId: Number(item.media.id) })),
+        result.playback
+      )
+      await Api.fetch.presentations.createPresentation({
+        body: { title: result.design.title || 'Canva', slides }
+      })
+      queryClient.invalidateQueries({ queryKey: ['presentations'] })
+      toast.success(`Presentación «${result.design.title || 'Canva'}» creada`)
+      return
+    }
+    const count = result.items.length
+    toast.success(
+      count === 1 ? 'Diseño de Canva importado' : `${count} archivos de Canva importados`
+    )
+  }
 
   const handleImportThemes = async () => {
     const selectedFiles = await window.mediaAPI.selectFiles('all')
@@ -222,6 +270,18 @@ export default function AppMenubar() {
           </MenubarContent>
         </MenubarMenu>
 
+        {isCanvaConnected ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 px-2 text-xs font-medium"
+            onClick={() => setCanvaImportOpen(true)}
+          >
+            <Brush className="mr-2 h-4 w-4" />
+            Importar de Canva
+          </Button>
+        ) : null}
+
         {/* Acciones globales: no dependen de la pestaña de la biblioteca. */}
         <div className="ml-auto flex items-center gap-0.5">
           <SyncButton />
@@ -259,6 +319,13 @@ export default function AppMenubar() {
       <ObsTextOutputDialog open={obsOutputOpen} onOpenChange={setObsOutputOpen} />
 
       <NdiOutputDialog open={ndiOutputOpen} onOpenChange={setNdiOutputOpen} />
+      <CanvaImportDialog
+        open={canvaImportOpen}
+        onOpenChange={setCanvaImportOpen}
+        destinations={['media', 'presentation']}
+        findExistingPresentation={findPresentationForCanvaDesign}
+        onImported={handleCanvaImported}
+      />
     </>
   )
 }

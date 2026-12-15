@@ -347,7 +347,7 @@ export default function usePresentationEditorActions({
     { updateSelectedItem, updateSelectedItemStyle }
   )
 
-  const { importCanvaAssetsAsSlides } = useCanvaImportActions({
+  const { importCanvaAssetsAsSlides, applyCanvaImportResult } = useCanvaImportActions({
     slides,
     globalThemeId,
     setValue,
@@ -370,6 +370,7 @@ export default function usePresentationEditorActions({
     insertShapeInCurrentSlide,
     addEmptySlide,
     importCanvaAssetsAsSlides,
+    applyCanvaImportResult,
     updateItemLayerById,
     updateSelectedItemLayer,
     duplicateItemById,

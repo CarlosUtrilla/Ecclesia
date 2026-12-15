@@ -12,6 +12,24 @@ import PresentationLibraryItem from './components/PresentationLibraryItem'
 import PresentationPreview from './components/PresentationPreview'
 import { Api } from '@ecclesia/queries'
 import { ScrollArea } from '@/ui/scroll-area'
+import { toast } from 'sonner'
+import {
+  CanvaImportDialog,
+  CanvaImportResult
+} from '@/screens/components/canva/CanvaImportDialog'
+import {
+  CANVA_API_SOURCE_PREFIX,
+  resolveCanvaSyncTarget,
+  syncPresentationWithCanva
+} from '@/screens/editors/presentationEditor/utils/canvaSlides'
+import { useCanvaStatus } from '@/hooks/useCanvaStatus'
+
+/** Id del diseño de Canva del que se importó la presentación (null si no viene de la API de Canva). */
+function getCanvaDesignId(slides: Array<{ canvaSourceKey?: string }>): string | null {
+  const key = slides.find((slide) => slide.canvaSourceKey?.startsWith(CANVA_API_SOURCE_PREFIX))
+    ?.canvaSourceKey
+  return key ? key.slice(CANVA_API_SOURCE_PREFIX.length) : null
+}
 
 export default function PresentationsPanel() {
   const [search, setSearch] = useState('')
@@ -21,6 +39,23 @@ export default function PresentationsPanel() {
   })
   const { addItemToSchedule } = useSchedule()
   const { showItemOnLiveScreen } = useLive()
+  const { isConnected: isCanvaConnected } = useCanvaStatus()
+  const [canvaSyncTarget, setCanvaSyncTarget] = useState<{
+    presentationId: number
+    designId: string
+    targetFolder: string | null
+    replaceMediaIds: number[]
+  } | null>(null)
+
+  const handleCanvaSynced = async (result: CanvaImportResult) => {
+    const target = presentations.find((item) => item.id === canvaSyncTarget?.presentationId)
+    if (!target) return
+    const merged = await syncPresentationWithCanva(target, result)
+    await refetchPresentations()
+    toast.success(
+      `Sincronizado: ${merged.updatedSlidesCount} actualizada(s), ${merged.appendedSlidesCount} nueva(s), ${merged.removedSlidesCount} eliminada(s)`
+    )
+  }
 
   const selectedPresentation = useMemo(
     () => presentations.find((presentation) => presentation.id === selectedId) || presentations[0],
@@ -76,7 +111,10 @@ export default function PresentationsPanel() {
           </Tooltip>
         </div>
 
-        <ScrollArea className="panel-scroll-content p-2 flex flex-col gap-1">
+        <ScrollArea
+          className="panel-scroll-content p-2"
+          viewPortClassName="[&>div]:!block [&>div]:space-y-1"
+        >
           {isLoadingPresentations ? (
             <div className="text-sm text-muted-foreground p-2">Cargando presentaciones...</div>
           ) : presentations.length === 0 ? (
@@ -105,8 +143,24 @@ export default function PresentationsPanel() {
                     0
                   )
                 }
+                onSyncWithCanva={
+                  isCanvaConnected && getCanvaDesignId(presentation.slides as any[])
+                    ? async () => {
+                        const designId = getCanvaDesignId(presentation.slides as any[]) as string
+                        const target = await resolveCanvaSyncTarget(
+                          presentation.slides as any[],
+                          designId
+                        )
+                        setCanvaSyncTarget({ presentationId: presentation.id, designId, ...target })
+                      }
+                    : undefined
+                }
                 onDelete={async () => {
-                  const ok = window.confirm('¿Eliminar esta presentación?')
+                  const ok = window.confirm(
+                    getCanvaDesignId(presentation.slides as any[])
+                      ? '¿Eliminar esta presentación? También se eliminará su carpeta de Medios con los archivos importados de Canva.'
+                      : '¿Eliminar esta presentación?'
+                  )
                   if (!ok) return
                   await Api.fetch.presentations.deletePresentation({
                     body: { id: presentation.id }
@@ -127,6 +181,22 @@ export default function PresentationsPanel() {
           />
         ) : null}
       </div>
+
+      {canvaSyncTarget ? (
+        <CanvaImportDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setCanvaSyncTarget(null)
+          }}
+          title="Sincronizar con Canva"
+          confirmLabel="Sincronizar"
+          fixedDesignId={canvaSyncTarget.designId}
+          targetFolder={canvaSyncTarget.targetFolder}
+          replaceMediaIds={canvaSyncTarget.replaceMediaIds}
+          destinations={['presentation']}
+          onImported={handleCanvaSynced}
+        />
+      ) : null}
     </div>
   )
 }

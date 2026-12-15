@@ -48,7 +48,16 @@ if (typeof __GOOGLE_CLIENT_ID__ !== 'undefined' && __GOOGLE_CLIENT_ID__) {
 if (typeof __GOOGLE_CLIENT_SECRET__ !== 'undefined' && __GOOGLE_CLIENT_SECRET__) {
   process.env.GOOGLE_DRIVE_CLIENT_SECRET = __GOOGLE_CLIENT_SECRET__
 }
+declare const __CANVA_CLIENT_ID__: string
+declare const __CANVA_CLIENT_SECRET__: string
+if (typeof __CANVA_CLIENT_ID__ !== 'undefined' && __CANVA_CLIENT_ID__) {
+  process.env.CANVA_CLIENT_ID = __CANVA_CLIENT_ID__
+}
+if (typeof __CANVA_CLIENT_SECRET__ !== 'undefined' && __CANVA_CLIENT_SECRET__) {
+  process.env.CANVA_CLIENT_SECRET = __CANVA_CLIENT_SECRET__
+}
 import { showOAuthWindow } from './syncInit'
+import { showCanvaOAuthWindow } from './canvaInit'
 
 let isQuittingAfterStageTimersCleanup = false
 
@@ -227,6 +236,7 @@ app.whenReady().then(async () => {
   onIpc('open-settings-window', (section?: string) => createSettingsWindow(section))
   onIpc('open-stage-control-window', () => createStageControlWindow())
   onIpc('open-oauth-window', () => showOAuthWindow())
+  onIpc('open-canva-oauth-window', () => showCanvaOAuthWindow())
 
   onIpcFromWindow('close-current-window', (win) => win.close())
 

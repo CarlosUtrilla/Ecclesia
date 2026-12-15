@@ -40,6 +40,7 @@ const windowAPI = {
   openSettingsWindow: (section?: string) => ipcRenderer.send('open-settings-window', section),
   openStageControlWindow: () => ipcRenderer.send('open-stage-control-window'),
   openOAuthWindow: () => ipcRenderer.send('open-oauth-window'),
+  openCanvaOAuthWindow: () => ipcRenderer.send('open-canva-oauth-window'),
   closeCurrentWindow: () => ipcRenderer.send('close-current-window'),
   openExternal: (url: string) => ipcRenderer.send('open-external', url),
   confirmClose: () => ipcRenderer.send('app-close-confirm'),

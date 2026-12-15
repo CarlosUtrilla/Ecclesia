@@ -47,6 +47,12 @@ import {
   PresentationSlideItem
 } from './utils/slideUtils'
 import { Api } from '@ecclesia/queries'
+import { useCanvaStatus } from '../../../hooks/useCanvaStatus'
+import {
+  CanvaImportDialog,
+  CanvaImportResult
+} from '../../components/canva/CanvaImportDialog'
+import { CANVA_API_SOURCE_PREFIX, resolveCanvaSyncTarget } from './utils/canvaSlides'
 
 const getUniformThemeId = (slides: PresentationFormValues['slides']): number | null => {
   if (slides.length === 0) return null
@@ -68,6 +74,12 @@ export default function PresentationEditor() {
   const [selectedItemId, setSelectedItemId] = useState<string | undefined>(undefined)
   const [selectedItemIds, setSelectedItemIds] = useState<string[]>([])
   const [isMediaPickerOpen, setIsMediaPickerOpen] = useState(false)
+  const [canvaDialog, setCanvaDialog] = useState<
+    | { mode: 'import' }
+    | { mode: 'sync'; designId: string; targetFolder: string | null; replaceMediaIds: number[] }
+    | null
+  >(null)
+  const { isConnected: isCanvaConnected } = useCanvaStatus()
   const [mediaPickerMode, setMediaPickerMode] = useState<'insert-current' | 'replace-current'>(
     'insert-current'
   )
@@ -120,6 +132,13 @@ export default function PresentationEditor() {
 
   const title = watch('title')
   const slides = watch('slides')
+  // Diseño de Canva a sincronizar: el de la primera diapositiva importada vía API de Canva.
+  const canvaSyncDesignId = useMemo(() => {
+    const key = slides.find((slide) =>
+      slide.canvaSourceKey?.startsWith(CANVA_API_SOURCE_PREFIX)
+    )?.canvaSourceKey
+    return key ? key.slice(CANVA_API_SOURCE_PREFIX.length) : undefined
+  }, [slides])
   const themeById = useMemo(() => new Map(themes.map((theme) => [theme.id, theme])), [themes])
   const selectedSlide = slides[selectedSlideIndex]
   const activePresentationTheme = useMemo(
@@ -517,6 +536,7 @@ export default function PresentationEditor() {
     insertShapeInCurrentSlide,
     addEmptySlide,
     importCanvaAssetsAsSlides,
+    applyCanvaImportResult,
     updateItemLayerById,
     duplicateItemById,
     duplicateSelectedItem,
@@ -645,6 +665,19 @@ export default function PresentationEditor() {
 
     if (oldIndex > selectedSlideIndex && newIndex <= selectedSlideIndex) {
       setSelectedSlideIndex((current) => current + 1)
+    }
+  }
+
+  const handleCanvaImported = (result: CanvaImportResult) => {
+    const { updatedSlidesCount, appendedSlidesCount, removedSlidesCount } =
+      applyCanvaImportResult(result, result.playback, canvaDialog?.mode === 'sync')
+    if (!title?.trim() && result.design.title) {
+      setValue('title', result.design.title, { shouldDirty: true })
+    }
+    if (canvaDialog?.mode === 'sync') {
+      alert(
+        `Sincronizado con Canva: ${updatedSlidesCount} actualizada(s), ${appendedSlidesCount} nueva(s), ${removedSlidesCount} eliminada(s).`
+      )
     }
   }
 
@@ -913,6 +946,15 @@ export default function PresentationEditor() {
                 onInsertMedia={handleInsertMediaAndFocus}
                 onInsertShape={handleInsertShapeAndFocus}
                 onImportCanvaSlides={importCanvaAssetsAsSlides}
+                onImportFromCanva={isCanvaConnected ? () => setCanvaDialog({ mode: 'import' }) : undefined}
+                onSyncWithCanva={
+                  isCanvaConnected && canvaSyncDesignId
+                    ? async () => {
+                        const target = await resolveCanvaSyncTarget(slides, canvaSyncDesignId)
+                        setCanvaDialog({ mode: 'sync', designId: canvaSyncDesignId, ...target })
+                      }
+                    : undefined
+                }
               />
             </TabsContent>
           </Tabs>
@@ -1045,6 +1087,21 @@ export default function PresentationEditor() {
         globalThemeId={globalThemeId}
         onThemePickerSelect={applyGlobalTheme}
       />
+      {canvaDialog ? (
+        <CanvaImportDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setCanvaDialog(null)
+          }}
+          title={canvaDialog.mode === 'sync' ? 'Sincronizar con Canva' : 'Importar desde Canva'}
+          confirmLabel={canvaDialog.mode === 'sync' ? 'Sincronizar' : 'Importar'}
+          fixedDesignId={canvaDialog.mode === 'sync' ? canvaDialog.designId : undefined}
+          targetFolder={canvaDialog.mode === 'sync' ? canvaDialog.targetFolder : undefined}
+          replaceMediaIds={canvaDialog.mode === 'sync' ? canvaDialog.replaceMediaIds : undefined}
+          destinations={['presentation']}
+          onImported={handleCanvaImported}
+        />
+      ) : null}
     </div>
   )
 }

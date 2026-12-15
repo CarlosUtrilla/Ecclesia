@@ -1,5 +1,5 @@
 import { useDraggable } from '@dnd-kit/core'
-import { CalendarPlus, Edit2, FileSliders, Radio, Trash2 } from 'lucide-react'
+import { Brush, CalendarPlus, Edit2, FileSliders, Radio, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
   ContextMenu,
@@ -19,6 +19,8 @@ type Props = {
   onSelect: () => void
   onAddToSchedule: () => void
   onShowLive: () => void
+  /** Solo si la presentación tiene diapositivas importadas de Canva. */
+  onSyncWithCanva?: () => void
   onDelete: () => Promise<void>
 }
 
@@ -28,6 +30,7 @@ export default function PresentationLibraryItem({
   onSelect,
   onAddToSchedule,
   onShowLive,
+  onSyncWithCanva,
   onDelete
 }: Props) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
@@ -41,7 +44,7 @@ export default function PresentationLibraryItem({
 
   return (
     <ContextMenu>
-      <ContextMenuTrigger>
+      <ContextMenuTrigger className="block">
         <Card
           ref={setNodeRef}
           {...attributes}
@@ -53,8 +56,8 @@ export default function PresentationLibraryItem({
           })}
         >
           <div className="flex items-center gap-2">
-            <FileSliders className="size-4 text-muted-foreground" />
-            <div className="min-w-0">
+            <FileSliders className="size-4 shrink-0 text-muted-foreground" />
+            <div className="min-w-0 flex-1">
               <p className="text-sm font-medium truncate">{presentation.title}</p>
               <p className="text-xs text-muted-foreground">
                 {presentation.slides.length} diapositivas
@@ -76,6 +79,12 @@ export default function PresentationLibraryItem({
           <Radio className="size-4 text-green-600" />
           Presentar en vivo
         </ContextMenuItem>
+        {onSyncWithCanva ? (
+          <ContextMenuItem onClick={onSyncWithCanva}>
+            <Brush className="size-4" />
+            Sincronizar con Canva
+          </ContextMenuItem>
+        ) : null}
         <ContextMenuItem onClick={onDelete}>
           <Trash2 className="size-4 text-destructive" />
           Eliminar
