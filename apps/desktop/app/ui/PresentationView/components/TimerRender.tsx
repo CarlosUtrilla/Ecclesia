@@ -12,7 +12,7 @@ type Props = {
   presentationHeight: number
 }
 
-function resolveThemeTextColor(theme: Props['theme']): string {
+export function resolveThemeTextColor(theme: Props['theme']): string {
   const textStyle = theme.textStyle
   if (!textStyle) return '#ffffff'
 

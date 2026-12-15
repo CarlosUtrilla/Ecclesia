@@ -15,6 +15,7 @@ export const mediaAPI = {
   getPathForFile: (file: File): string => webUtils.getPathForFile(file),
   selectBibleFiles: (): Promise<{ fileName: string; bytes: number[]; fileSize: number }[]> =>
     ipcRenderer.invoke('bible:select-bible-file'),
+  selectDictionaryFiles: (): Promise<string[]> => ipcRenderer.invoke('dictionary:select-files'),
   selectDirectory: (): Promise<string | null> =>
     ipcRenderer.invoke('media:select-directory'),
   writeFileToDir: (dir: string, fileName: string, content: string): Promise<string> =>

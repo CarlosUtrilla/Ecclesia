@@ -27,6 +27,12 @@ extraResources:
     to: bibles
     filter:
       - '**/*.ebbl'
+  - from: resources/dictionaries
+    to: dictionaries
+    filter:
+      - '**/*.lexi'
+      - '**/*.dcti'
+      - '**/*.dctx'
 asarUnpack:
   - resources/**
   - node_modules/.prisma/**

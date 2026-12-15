@@ -42,8 +42,16 @@ export type BibleReferenceDTO = {
   verseEnd?: number
 }
 
+export type StrongReferenceDTO = {
+  code: string
+  word?: string
+  dictionaryId?: string
+  section?: string
+}
+
 export type ExtractedContentDTO = {
   references: BibleReferenceDTO[]
+  strong?: StrongReferenceDTO[]
   title?: string
   summary?: string
 }

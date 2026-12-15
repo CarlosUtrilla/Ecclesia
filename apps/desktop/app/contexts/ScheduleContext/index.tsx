@@ -156,7 +156,7 @@ export const ScheduleProvider = ({ children }: PropsWithChildren) => {
     (item: AddItemToSchedule) => {
       if (
         !item.type ||
-        !['BIBLE', 'SONG', 'MEDIA', 'PRESENTATION', 'GROUP', 'TIMER'].includes(item.type)
+        !['BIBLE', 'SONG', 'MEDIA', 'PRESENTATION', 'GROUP', 'TIMER', 'DICTIONARY'].includes(item.type)
       ) {
         return
       }

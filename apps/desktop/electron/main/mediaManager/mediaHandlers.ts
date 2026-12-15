@@ -125,6 +125,15 @@ export function registerMediaHandlers() {
     }
   )
 
+  // Diálogo para elegir diccionarios (.lexi/.dcti/.dctx); devuelve rutas, no contenido.
+  ipcMain.handle('dictionary:select-files', async () => {
+    const result = await dialog.showOpenDialog({
+      properties: ['openFile', 'multiSelections'],
+      filters: [{ name: 'Diccionarios', extensions: ['lexi', 'dcti', 'dctx'] }]
+    })
+    return result.canceled ? [] : result.filePaths
+  })
+
   // Diálogo para seleccionar archivos .ebbl (Biblia)
   ipcMain.handle('bible:select-bible-file', async () => {
     const result = await dialog.showOpenDialog({

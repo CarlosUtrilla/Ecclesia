@@ -5,6 +5,7 @@ import { RenderSongLyrics } from './components/RenderSongLyrics'
 import RenderBibleLiveControls from './components/RenderBibleLiveControls'
 import { RenderMedia } from './components/RenderMedia'
 import { RenderTimerControls } from './components/RenderTimerControls'
+import { RenderDictionaryControls } from './components/RenderDictionaryControls'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '@/ui/button'
 import { cn } from '@/lib/utils'
@@ -179,6 +180,8 @@ export default function LivePanel() {
         return <RenderPresentationLiveController data={content} />
       case 'TIMER':
         return <RenderTimerControls />
+      case 'DICTIONARY':
+        return <RenderDictionaryControls data={content} />
       default:
         return <div className="p-4 text-sm text-muted-foreground">Vista previa no disponible.</div>
     }
@@ -208,7 +211,9 @@ export default function LivePanel() {
                           ? 'Presentación'
                           : itemOnLive.type === 'TIMER'
                             ? 'Cuenta atrás'
-                            : 'Otro contenido'}
+                            : itemOnLive.type === 'DICTIONARY'
+                              ? 'Diccionario'
+                              : 'Otro contenido'}
                 </>
               ) : (
                 'Ningún elemento en vivo'

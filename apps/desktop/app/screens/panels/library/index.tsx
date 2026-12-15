@@ -4,6 +4,7 @@ import SongsPanelLibrary from './songs'
 import MediaLibrary from './media'
 import BiblePanel from './bible'
 import PresentationsPanel from './presentations'
+import DictionaryPanel from './dictionary'
 import { useEffect, useRef, useState } from 'react'
 
 export type BibleSearchParams = {
@@ -40,6 +41,7 @@ export default function LibraryPanel() {
               <TabsTrigger value="medios">{t('libraryMenu.medios')}</TabsTrigger>
               <TabsTrigger value="bible">Biblia</TabsTrigger>
               <TabsTrigger value="presentations">Presentaciones</TabsTrigger>
+              <TabsTrigger value="dictionary">Diccionarios</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
@@ -65,6 +67,11 @@ export default function LibraryPanel() {
             className={`${activeTab === 'presentations' ? 'block' : 'hidden pointer-events-none'} h-full`}
           >
             <PresentationsPanel />
+          </div>
+          <div
+            className={`${activeTab === 'dictionary' ? 'block' : 'hidden pointer-events-none'} h-full`}
+          >
+            <DictionaryPanel />
           </div>
         </div>
       </div>

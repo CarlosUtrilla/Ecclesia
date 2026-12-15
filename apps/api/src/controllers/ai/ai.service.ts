@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client'
 import {
   AIProvider,
   ExtractedContent,
+  StrongReference,
   AI_PROVIDER_DEFAULTS,
   AI_PROVIDER_LABELS,
   EXTRACTION_SYSTEM_PROMPT
@@ -10,6 +11,8 @@ import {
 import { buildModelsRequest, parseModelsResponse } from './ai.models'
 import { getOpenCodeSessionId } from './ai.session'
 import { mergeConsecutiveReferences } from './ai.references'
+import { DictionaryService } from '../dictionary/dictionary.service'
+import { normalizeStrongCode } from '../dictionary/dictionary.parser'
 import {
   AI_PROVIDER_SETTING,
   API_KEY_SETTING_PREFIX,
@@ -511,6 +514,43 @@ export default class AIService {
     return `Error de ${provider} (${status})${detail ? `: ${detail}` : ''}${hint}`
   }
 
+  /**
+   * Resuelve lo que la IA detectó: primero por código; si no hay código válido, busca por
+   * palabra original y por transliteración. Descarta lo que no exista en los diccionarios.
+   */
+  private resolveStrong(raw: unknown): StrongReference[] {
+    if (!Array.isArray(raw)) return []
+    const service = new DictionaryService()
+    const out: StrongReference[] = []
+    const seen = new Set<string>()
+    for (const r of raw as any[]) {
+      const code = normalizeStrongCode(String(r?.code ?? ''))
+      const word = r?.word ? String(r.word) : undefined
+      const original = r?.original ? String(r.original) : undefined
+      const source = r?.source ? String(r.source) : undefined
+      const meaning = r?.meaning ? String(r.meaning) : undefined
+      try {
+        const base =
+          (code && service.resolveStrongCodes([code])[0]) ||
+          service.findStrongByWord([original ?? '', word ?? ''])
+        const hit = base && (service.pickStrongSource(base.topic, { source, meaning }) ?? base)
+        if (!hit) continue
+        const key = `${hit.dictionaryId}:${hit.topic}#${(hit as any).section ?? ''}`
+        if (seen.has(key)) continue
+        seen.add(key)
+        out.push({
+          code: hit.topic,
+          word: word ?? original,
+          dictionaryId: hit.dictionaryId,
+          section: (hit as any).section
+        })
+      } catch (e) {
+        this.log('No se pudo resolver Strong:', e)
+      }
+    }
+    return out
+  }
+
   private parseAIResponse(raw: string): ExtractedContent {
     try {
       let cleaned = raw.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim()
@@ -535,7 +575,8 @@ export default class AIService {
                 verseEnd: ref.verseEnd != null ? Number(ref.verseEnd) : undefined
               }))
             )
-          : []
+          : [],
+        strong: this.resolveStrong(parsed.strong)
       }
     } catch (e) {
       this.log('Error parsing response:', raw)

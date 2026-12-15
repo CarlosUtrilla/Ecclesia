@@ -5,6 +5,22 @@ import { TimerConfig } from '@/lib/timerAccessData'
 
 export { ThemeWithMedia }
 
+export type DictionaryEntryData = {
+  dictionaryId: string
+  dictionaryName: string
+  topic: string
+  original?: string
+  transliteration?: string
+  definition: string
+  html: string
+  strongRefs: string[]
+  bibleRefs: string[]
+  sections?: { title: string; html: string; text: string }[]
+  /** Diccionario de origen (y parte) cuando la entrada se reparte en varias diapositivas. */
+  sectionTitle?: string
+  preferredSection?: string
+}
+
 export type PresentationRenderableResourceType = ScheduleItemType | 'TEXT' | 'SHAPE'
 
 export type TextBoundsValues = {
@@ -87,6 +103,7 @@ export type PresentationViewItems = {
   resourceType: PresentationRenderableResourceType
   songMeta?: SongMeta
   timer?: TimerConfig
+  dictionary?: DictionaryEntryData
 }
 
 export type PresentationLayerItem = {

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ScheduleSchemaType } from '../schema'
 import type { ScheduleItem } from '@ecclesia/api'
-import { BookPlusIcon, FileSliders, FileText, Music, Timer, Video } from 'lucide-react'
+import { BookA, BookPlusIcon, FileSliders, FileText, Music, Timer, Video } from 'lucide-react'
 import useBibleSchema from '@/hooks/useBibleSchema'
 import { ContentScreen } from '../types'
 import { useCallback } from 'react'
@@ -26,6 +26,56 @@ import {
 } from '@/screens/panels/library/bible/accessData'
 import { parseTimerAccessData } from '@/lib/timerAccessData'
 import { Api } from '@ecclesia/queries'
+import type { DictionaryEntryData } from '@/ui/PresentationView/types'
+
+const DICTIONARY_SLIDE_MAX_CHARS = 650
+
+/** Parte un texto largo en trozos de ~max caracteres cortando en final de frase o en «; ». */
+function chunkDictionaryText(text: string, max = DICTIONARY_SLIDE_MAX_CHARS): string[] {
+  if (text.length <= max) return [text]
+  const pieces = text.split(/(?<=[.;:])\s+/)
+  const chunks: string[] = []
+  let current = ''
+  for (const piece of pieces) {
+    if (current && current.length + piece.length + 1 > max) {
+      chunks.push(current)
+      current = piece
+    } else {
+      current = current ? `${current} ${piece}` : piece
+    }
+  }
+  if (current) chunks.push(current)
+  return chunks
+}
+
+/** Una entrada → varias diapositivas: una por diccionario de origen y, si es larga, por trozos. */
+function buildDictionarySlides(entry: DictionaryEntryData): DictionaryEntryData[] {
+  const sources = entry.sections?.length
+    ? entry.sections.map((s) => ({
+        title: s.title,
+        text: s.text.replace(/^Diccionario\s+\S+(?:\s+(?:NT|AT))?\s*/i, '').trim() || s.text
+      }))
+    : [{ title: undefined as string | undefined, text: entry.definition }]
+  const preferred = entry.preferredSection?.toLowerCase()
+  const ordered = preferred
+    ? [
+        ...sources.filter((s) => s.title?.toLowerCase() === preferred),
+        ...sources.filter((s) => s.title?.toLowerCase() !== preferred)
+      ]
+    : sources
+  return ordered.flatMap((src) => {
+    const chunks = chunkDictionaryText(src.text)
+    return chunks.map((chunk, i) => ({
+      ...entry,
+      definition: chunk,
+      sectionTitle: src.title
+        ? chunks.length > 1
+          ? `${src.title} (${i + 1}/${chunks.length})`
+          : src.title
+        : undefined
+    }))
+  })
+}
 
 export const useIndexDataItems = (currentSchedule: ScheduleSchemaType) => {
   const { getCompleteNameById } = useBibleSchema()
@@ -107,6 +157,8 @@ export const useIndexDataItems = (currentSchedule: ScheduleSchemaType) => {
         return <BookPlusIcon className="h-4 w-4" />
       case 'PRESENTATION':
         return <FileSliders className="h-4 w-4" />
+      case 'DICTIONARY':
+        return <BookA className="h-4 w-4" />
       case 'TIMER':
         return <Timer className="h-4 w-4" />
       default:
@@ -166,6 +218,10 @@ export const useIndexDataItems = (currentSchedule: ScheduleSchemaType) => {
           body: { id: parseInt(accessData) }
         })
         return loaded?.title || 'Presentación desconocida'
+      }
+      case 'DICTIONARY': {
+        const entry = await Api.fetch.dictionary.getEntryByAccessData({ body: { accessData } })
+        return entry ? `${entry.transliteration || entry.topic} (${entry.dictionaryName})` : accessData
       }
       case 'TIMER': {
         const timer = parseTimerAccessData(accessData)
@@ -462,6 +518,20 @@ export const useIndexDataItems = (currentSchedule: ScheduleSchemaType) => {
         return {
           title: presentation.title,
           content
+        }
+      }
+      if (type === 'DICTIONARY') {
+        const entry = await Api.fetch.dictionary.getEntryByAccessData({ body: { accessData } })
+        return {
+          title: entry ? `${entry.transliteration || entry.topic} (${entry.dictionaryName})` : accessData,
+          content: entry
+            ? buildDictionarySlides(entry).map((slide, i) => ({
+                id: `dictionary-${item.id}-${i}`,
+                text: slide.definition,
+                resourceType: item.type,
+                dictionary: slide
+              }))
+            : [{ id: `dictionary-${item.id}`, text: accessData, resourceType: item.type }]
         }
       }
       if (type === 'TIMER') {

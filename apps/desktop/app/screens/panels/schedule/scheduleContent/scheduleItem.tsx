@@ -135,6 +135,21 @@ export function ScheduleItemComponent({
       }
       case 'TIMER':
         return parseTimerAccessData(item.accessData).title || 'Cuenta atrás'
+      case 'DICTIONARY': {
+        const sep = item.accessData.lastIndexOf(':')
+        const [topic, section] = (
+          sep >= 0 ? item.accessData.slice(sep + 1) : item.accessData
+        ).split('#')
+        const dict = sep >= 0 ? item.accessData.slice(0, sep) : ''
+        return (
+          <>
+            {topic} <span className="text-muted-foreground text-xs">
+              ({dict}
+              {section ? ` · ${section}` : ''})
+            </span>
+          </>
+        )
+      }
       default:
         return item.accessData
     }

@@ -206,6 +206,7 @@ enum ScheduleItemType {
   PRESENTATION
   GROUP
   TIMER
+  DICTIONARY
 }
 
 model ScheduleItem {

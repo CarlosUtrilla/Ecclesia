@@ -33,7 +33,11 @@ import {
   FileType2,
   Loader2
 } from 'lucide-react'
-import type { ExtractedContentDTO, BibleReferenceDTO } from '@ecclesia/api/controllers/ai/ai.dto.d'
+import type {
+  ExtractedContentDTO,
+  BibleReferenceDTO,
+  StrongReferenceDTO
+} from '@ecclesia/api/controllers/ai/ai.dto.d'
 
 interface AIScheduleDialogProps {
   open: boolean
@@ -303,8 +307,23 @@ export default function AIScheduleDialog({ open, onOpenChange }: AIScheduleDialo
     [addedRefs, resolveRef, addItemsToForm]
   )
 
+  const strongKey = (st: StrongReferenceDTO) =>
+    `strong-${st.dictionaryId}-${st.code}-${st.section ?? ''}`
+  const strongAccessData = (st: StrongReferenceDTO) =>
+    `${st.dictionaryId}:${st.code}${st.section ? `#${st.section}` : ''}`
+
+  const handleAddStrong = useCallback(
+    (st: StrongReferenceDTO) => {
+      const key = strongKey(st)
+      if (addedRefs.has(key) || !st.dictionaryId) return
+      addItemsToForm([{ type: 'DICTIONARY', accessData: strongAccessData(st) }])
+      setAddedRefs((prev) => new Set([...prev, key]))
+    },
+    [addedRefs, addItemsToForm]
+  )
+
   const handleAddAll = useCallback(() => {
-    if (!result?.references) return
+    if (!result) return
 
     const toAdd: { type: string; accessData: string; refKey: string }[] = []
     for (const ref of result.references) {
@@ -315,6 +334,11 @@ export default function AIScheduleDialog({ open, onOpenChange }: AIScheduleDialo
       if (!resolved) continue
 
       toAdd.push({ type: 'BIBLE', accessData: resolved.accessData, refKey })
+    }
+    for (const st of result.strong ?? []) {
+      const refKey = strongKey(st)
+      if (addedRefs.has(refKey) || !st.dictionaryId) continue
+      toAdd.push({ type: 'DICTIONARY', accessData: strongAccessData(st), refKey })
     }
 
     if (toAdd.length > 0) {
@@ -526,13 +550,50 @@ export default function AIScheduleDialog({ open, onOpenChange }: AIScheduleDialo
                 })}
               </div>
 
-              {result.references.length > 0 && (
+              {(result.strong?.length ?? 0) > 0 && (
+                <>
+                  <div className="text-sm text-muted-foreground">
+                    Se encontraron {result.strong!.length} palabra(s) del diccionario Strong:
+                  </div>
+                  <div className="space-y-2">
+                    {result.strong!.map((st) => {
+                      const isAdded = addedRefs.has(strongKey(st))
+                      return (
+                        <div
+                          key={strongKey(st)}
+                          className={cn(
+                            'flex items-center justify-between p-2 rounded-md border',
+                            isAdded ? 'bg-muted/50' : 'bg-background hover:bg-muted/30'
+                          )}
+                        >
+                          <span className="text-sm">
+                            {st.code}
+                            {st.word ? ` · ${st.word}` : ''}
+                            {st.section ? ` · ${st.section}` : ''}
+                          </span>
+                          {isAdded ? (
+                            <CheckCircle2 className="h-4 w-4 text-green-500" />
+                          ) : (
+                            <Button variant="ghost" size="sm" onClick={() => handleAddStrong(st)}>
+                              <Plus className="h-4 w-4" />
+                            </Button>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </>
+              )}
+
+              {(result.references.length > 0 || (result.strong?.length ?? 0) > 0) && (
                 <Button
                   onClick={handleAddAll}
-                  disabled={result.references.every((ref) => {
-                    const refKey = `${ref.book}-${ref.chapter}-${ref.verseStart}-${ref.verseEnd || ''}`
-                    return addedRefs.has(refKey)
-                  })}
+                  disabled={
+                    result.references.every((ref) => {
+                      const refKey = `${ref.book}-${ref.chapter}-${ref.verseStart}-${ref.verseEnd || ''}`
+                      return addedRefs.has(refKey)
+                    }) && (result.strong ?? []).every((st) => addedRefs.has(strongKey(st)))
+                  }
                   className="w-full"
                 >
                   Agregar Todas al Cronograma

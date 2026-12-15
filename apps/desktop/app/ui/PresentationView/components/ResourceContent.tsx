@@ -5,6 +5,7 @@ import { AnimatedText } from './AnimatedText'
 import { BibleTextRender } from './BibleTextRender'
 import PresentationRender from './PresentationRender'
 import { TimerRender } from './TimerRender'
+import { DictionaryRender } from './DictionaryRender'
 import { PresentationViewProps, TextBoundsValues } from '../types'
 
 type Props = {
@@ -153,6 +154,10 @@ function ResourceContentComponent({
         animationDuration={animationDuration}
       />
     )
+  }
+
+  if (currentItem.resourceType === 'DICTIONARY') {
+    return <DictionaryRender item={currentItem} theme={theme} presentationHeight={presentationHeight} />
   }
 
   if (currentItem.resourceType === 'TIMER') {
