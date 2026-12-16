@@ -168,7 +168,9 @@ export default function ViewVerses({
       } else if (isMultiSelect) {
         // Ctrl/Cmd + click: toggle individual
         if (verse.includes(verseNumber)) {
-          setSelectedVerse(verse.filter((v) => v !== verseNumber))
+          // Siempre debe quedar al menos un versículo seleccionado.
+          const remaining = verse.filter((v) => v !== verseNumber)
+          if (remaining.length > 0) setSelectedVerse(remaining)
         } else {
           setSelectedVerse([...verse, verseNumber].sort((a, b) => a - b))
         }
@@ -281,13 +283,13 @@ export default function ViewVerses({
       {
         type: 'BIBLE',
         accessData: buildBibleAccessData({
-        formatting: null,
           bookId: bookAccessId,
           chapter,
           verseRange,
           version
         }),
         id: '-1',
+        formatting: null,
         order: -1,
         scheduleId: -1,
         updatedAt: new Date(),

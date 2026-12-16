@@ -83,6 +83,7 @@ export default function SongItem({ song, selectedSong, setSelectedSong, handleDe
                 accessData: song.id.toString(),
                 type: 'SONG',
                 id: generateUniqueId(),
+                formatting: null,
                 order: -1,
                 scheduleId: -1,
                 updatedAt: new Date(),

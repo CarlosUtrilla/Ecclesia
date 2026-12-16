@@ -30,6 +30,7 @@ export default function PreviewSong({ song, onDelete }: Props) {
     type: 'SONG' as ScheduleItemType,
     accessData: song?.id.toString() || '',
     id: '-1',
+    formatting: null,
     order: -1,
     scheduleId: -1,
     updatedAt: new Date(),

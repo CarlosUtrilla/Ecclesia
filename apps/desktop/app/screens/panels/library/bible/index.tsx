@@ -120,7 +120,7 @@ export default function BiblePanel({ searchParams }: Props) {
             <VerseSearch
               book={selectedBook}
               cap={selectedChapter.toString()}
-              vers={selectedVerse[0].toString()}
+              vers={String(selectedVerse[0] ?? 1)}
               onChaneVerseSearch={(book, cap, vers) => {
                 setSelectedBook(book)
                 setSelectedChapter(parseInt(cap))

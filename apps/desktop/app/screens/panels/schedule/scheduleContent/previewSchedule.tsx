@@ -3,7 +3,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { PresentationView } from '@/ui/PresentationView'
 import { PresentationViewItems } from '@/ui/PresentationView/types'
 import type { ScheduleItem } from '@ecclesia/api'
-import { BookOpen, Radio } from 'lucide-react'
+import { BookA, BookOpen, Radio } from 'lucide-react'
 import { useState } from 'react'
 
 import { forwardRef } from 'react'
@@ -31,6 +31,9 @@ const PreviewSchedule = forwardRef<HTMLDivElement, Omit<PreviewScheduleProps, 'p
     const currentBibleName = bibleVersion?.options.find(
       (bible) => bible.version === bibleVersion.value
     )?.name
+
+    // Léxicos compuestos: cada diapositiva indica el diccionario del que proviene.
+    const dictionaryName = itemContent.find((c) => c.dictionary)?.dictionary?.dictionaryName
 
     return (
       <div
@@ -75,6 +78,15 @@ const PreviewSchedule = forwardRef<HTMLDivElement, Omit<PreviewScheduleProps, 'p
                 </SelectContent>
               </Select>
             )}
+            {dictionaryName && (
+              <span
+                className="flex h-8 max-w-52 items-center gap-2 rounded-md border bg-background px-3 text-sm font-semibold"
+                title={dictionaryName}
+              >
+                <BookA className="size-4 shrink-0 text-primary" />
+                <span className="truncate">{dictionaryName}</span>
+              </span>
+            )}
             <Button
               size="sm"
               onClick={() => {
@@ -87,20 +99,26 @@ const PreviewSchedule = forwardRef<HTMLDivElement, Omit<PreviewScheduleProps, 'p
         </div>
         <div className="grid p-2 grid-cols-2 auto-rows-min gap-2">
           {itemContent.map((content, index) => (
-            <PresentationView
-              tagSongId={(content as any).tagSongId}
-              key={`preview-${index}-${content.text?.slice(0, 20)}`}
-              items={[content]}
-              theme={selectedTheme}
-              onClick={(e) => {
-                // Si es doble click, presentar en vivo
-                if (e!.detail === 2) {
-                  onLivePresentation(index)
-                }
-                setSelectedIndex(index)
-              }}
-              selected={selectedIndex === index}
-            />
+            <div className="relative" key={`preview-${index}-${content.text?.slice(0, 20)}`}>
+              {content.dictionary?.sectionTitle && (
+                <span className="pointer-events-none absolute left-1.5 top-1.5 z-10 max-w-[85%] truncate rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                  {content.dictionary.sectionTitle}
+                </span>
+              )}
+              <PresentationView
+                tagSongId={(content as any).tagSongId}
+                items={[content]}
+                theme={selectedTheme}
+                onClick={(e) => {
+                  // Si es doble click, presentar en vivo
+                  if (e!.detail === 2) {
+                    onLivePresentation(index)
+                  }
+                  setSelectedIndex(index)
+                }}
+                selected={selectedIndex === index}
+              />
+            </div>
           ))}
         </div>
       </div>

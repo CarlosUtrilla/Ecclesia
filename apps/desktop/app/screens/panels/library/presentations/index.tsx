@@ -135,6 +135,7 @@ export default function PresentationsPanel() {
                       id: generateUniqueId(),
                       type: 'PRESENTATION',
                       accessData: presentation.id.toString(),
+                      formatting: null,
                       order: -1,
                       scheduleId: -1,
                       updatedAt: new Date(),

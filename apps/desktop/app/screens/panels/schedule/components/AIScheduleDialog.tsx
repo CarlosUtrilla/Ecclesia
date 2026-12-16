@@ -280,6 +280,7 @@ export default function AIScheduleDialog({ open, onOpenChange }: AIScheduleDialo
         order: currentItems.length + idx + 1,
         type: item.type as any,
         accessData: item.accessData,
+        formatting: null,
         scheduleId: form.getValues('id') || -1,
         updatedAt: new Date(),
         deletedAt: null

@@ -13,12 +13,13 @@ import { Input } from '@/ui/input'
 import { VirtualizedScrollArea } from '@/ui/virtualized-scroll-area'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
-import { Clock, Copy, Play, Search } from 'lucide-react'
+import { CalendarPlus, Copy, Play, Search } from 'lucide-react'
 import { useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import z from 'zod'
 import { Api } from '@ecclesia/queries'
 import { cn } from '@/lib/utils'
+import { useSchedule } from '@/contexts/ScheduleContext'
 import { useLive } from '@/contexts/ScheduleContext/utils/liveContext'
 import type { BibleDTO } from '@ecclesia/api/src/controllers/bible/bible.dto'
 import { buildBibleAccessData, resolveBibleBookAccessId } from './accessData'
@@ -83,6 +84,7 @@ export default function TextFragmentSearch({ defaultVersion }: Props) {
     variables
   } = useMutation(Api.mutation.bible.searchTextFragment)
   const { showItemOnLiveScreen } = useLive()
+  const { addItemToSchedule } = useSchedule()
 
   // La versión es la de la búsqueda que produjo los resultados, no la del form
   // (el usuario puede haberla cambiado sin volver a buscar).
@@ -93,17 +95,32 @@ export default function TextFragmentSearch({ defaultVersion }: Props) {
     showItemOnLiveScreen({
       type: 'BIBLE',
       accessData: buildBibleAccessData({
-      formatting: null,
         bookId,
         chapter: verse.chapter,
         verseRange: String(verse.verse),
         version
       }),
       id: '-1',
+      formatting: null,
       order: -1,
       scheduleId: -1,
       updatedAt: new Date(),
       deletedAt: null
+    })
+  }
+
+  const handleAddToSchedule = (verse: BibleDTO) => {
+    const bookId = resolveBibleBookAccessId(verse)
+    const version = variables?.body.version ?? values.version
+    if (bookId === null || !version) return
+    addItemToSchedule({
+      type: 'BIBLE',
+      accessData: buildBibleAccessData({
+        bookId,
+        chapter: verse.chapter,
+        verseRange: String(verse.verse),
+        version
+      })
     })
   }
 
@@ -214,8 +231,8 @@ export default function TextFragmentSearch({ defaultVersion }: Props) {
                             <ContextMenuItem onSelect={() => handleShowOnLive(row.verse)}>
                               <Play className="text-green-600" /> Presentar
                             </ContextMenuItem>
-                            <ContextMenuItem>
-                              <Clock /> Añadir al temporario
+                            <ContextMenuItem onSelect={() => handleAddToSchedule(row.verse)}>
+                              <CalendarPlus /> Añadir al cronograma
                             </ContextMenuItem>
                             <ContextMenuItem>
                               <Copy /> Copiar texto

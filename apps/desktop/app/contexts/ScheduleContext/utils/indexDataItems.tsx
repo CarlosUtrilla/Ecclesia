@@ -222,7 +222,14 @@ export const useIndexDataItems = (currentSchedule: ScheduleSchemaType) => {
       }
       case 'DICTIONARY': {
         const entry = await Api.fetch.dictionary.getEntryByAccessData({ body: { accessData } })
-        return entry ? `${entry.transliteration || entry.topic} (${entry.dictionaryName})` : accessData
+        if (!entry) return accessData
+        // Código Strong + palabra transliterada (no la original en griego/hebreo).
+        const isCode = /^[GH]\d+$/i.test(entry.topic.trim())
+        const word =
+          isCode && entry.transliteration
+            ? `${entry.transliteration} ${entry.topic}`
+            : entry.transliteration || entry.topic
+        return `${word} (${entry.dictionaryName})`
       }
       case 'TIMER': {
         const timer = parseTimerAccessData(accessData)
@@ -528,7 +535,9 @@ export const useIndexDataItems = (currentSchedule: ScheduleSchemaType) => {
       if (type === 'DICTIONARY') {
         const entry = await Api.fetch.dictionary.getEntryByAccessData({ body: { accessData } })
         return {
-          title: entry ? `${entry.transliteration || entry.topic} (${entry.dictionaryName})` : accessData,
+          title: entry
+            ? `${entry.transliteration || entry.topic} (${entry.dictionaryName})`
+            : accessData,
           content: entry
             ? buildDictionarySlides(entry).map((slide, i) => ({
                 id: `dictionary-${item.id}-${i}`,

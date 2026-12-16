@@ -20,6 +20,7 @@ import type { ScheduleItem } from '@ecclesia/api'
 import { BookOpen, Highlighter, Pencil, Radio, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Api } from '@ecclesia/queries'
+import { useQuery } from '@tanstack/react-query'
 import { Tooltip } from '@/ui/tooltip'
 import PreviewSchedule from './previewSchedule'
 import BibleFormatDialog from './bibleFormatDialog'
@@ -106,6 +107,12 @@ export function ScheduleItemComponent({
 
   const [itemContent, setItemContent] = useState<PresentationViewItems[] | null>(null)
   const [fallbackLabel, setFallbackLabel] = useState<string | null>(null)
+  // Palabra transliterada para rotular los items de diccionario (código + palabra).
+  const { data: dictionaryEntry } = useQuery({
+    ...Api.query.dictionary.getEntryByAccessData({ body: { accessData: item.accessData } }),
+    enabled: item.type === 'DICTIONARY',
+    staleTime: Infinity
+  })
   const [timerEditOpen, setTimerEditOpen] = useState(false)
   const [formatOpen, setFormatOpen] = useState(false)
 
@@ -143,9 +150,14 @@ export function ScheduleItemComponent({
           sep >= 0 ? item.accessData.slice(sep + 1) : item.accessData
         ).split('#')
         const dict = sep >= 0 ? item.accessData.slice(0, sep) : ''
+        const word =
+          /^[GH]\d+$/i.test(topic.trim()) && dictionaryEntry?.transliteration
+            ? `${dictionaryEntry.transliteration} ${topic}`
+            : topic
         return (
           <>
-            {topic} <span className="text-muted-foreground text-xs">
+            {word}{' '}
+            <span className="text-muted-foreground text-xs">
               ({dict}
               {section ? ` · ${section}` : ''})
             </span>
@@ -155,7 +167,7 @@ export function ScheduleItemComponent({
       default:
         return item.accessData
     }
-  }, [item, songs, media, presentations, fallbackLabel, getCompleteNameById])
+  }, [item, songs, media, presentations, fallbackLabel, getCompleteNameById, dictionaryEntry])
 
   // Fallback: fetch individual si no está en songs/media/presentations, solo al montar
   useEffect(() => {

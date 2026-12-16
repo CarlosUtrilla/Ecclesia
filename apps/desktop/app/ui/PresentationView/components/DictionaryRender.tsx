@@ -9,7 +9,8 @@ type Props = {
   presentationHeight: number
 }
 
-const FROM_PATTERN = /^de\s+([GH]\d{1,4})\s*[;,]?\s*/i
+// Solo si el origen es un único código; con varios ("de G2095 y G3529; …") el texto va seguido.
+const FROM_PATTERN = /^de\s+([GH]\d{1,4})\s*(?:[;,]\s*|$)/i
 
 /**
  * Divide la definición del diccionario en: origen ("De H2821"), significado y usos
@@ -31,6 +32,19 @@ function splitDefinition(definition: string) {
 
 function capitalize(text: string) {
   return text ? text[0].toUpperCase() + text.slice(1) : text
+}
+
+/** Subraya los códigos Strong (G2095, H5) dentro del texto. */
+function withUnderlinedCodes(text: string) {
+  return text.split(/\b([GH]\d{1,4})\b/g).map((piece, i) =>
+    i % 2 === 1 ? (
+      <span key={i} style={{ textDecoration: 'underline' }}>
+        {piece}
+      </span>
+    ) : (
+      piece
+    )
+  )
 }
 
 export function DictionaryRender({ item, theme, presentationHeight }: Props) {
@@ -86,13 +100,9 @@ export function DictionaryRender({ item, theme, presentationHeight }: Props) {
         </div>
       ) : null}
       <div style={{ fontSize: bodySize, lineHeight: 1.15, marginTop: base * 0.02 }}>
-        {parts.meaning}
+        {withUnderlinedCodes(parts.meaning)}
+        {parts.uses ? <> {withUnderlinedCodes(capitalize(parts.uses))}</> : null}
       </div>
-      {parts.uses ? (
-        <div style={{ fontSize: bodySize, lineHeight: 1.15, marginTop: base * 0.03 }}>
-          {capitalize(parts.uses)}
-        </div>
-      ) : null}
     </div>
   )
 }
