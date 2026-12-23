@@ -1,12 +1,10 @@
+import type { CSSProperties } from 'react'
+
 interface BackgroundImageProps {
   url: string
-  blur?: number
-  /** Anima el blur a 0 (fondo nítido) sin perder el valor configurado. */
-  clearBlur?: boolean
+  /** Ver `backgroundBlurStyle`. */
+  blurStyle?: CSSProperties
 }
-
-/** Duración del fundido del blur al ocultar/mostrar el texto. */
-export const BLUR_FADE_MS = 450
 
 /**
  * Fondo de imagen en `live`. Se pinta a opacidad plena desde el primer frame:
@@ -14,9 +12,7 @@ export const BLUR_FADE_MS = 450
  * (`LiveThemeTransitionShell`). Con un fade propio anidado, la capa entrante
  * de un cross aparecia vacia durante medio segundo y se veia el fondo negro.
  */
-export function BackgroundImage({ url, blur = 0, clearBlur = false }: BackgroundImageProps) {
-  const hasBlur = blur > 0
-
+export function BackgroundImage({ url, blurStyle }: BackgroundImageProps) {
   return (
     <img
       key={`img-${url}`}
@@ -30,15 +26,7 @@ export function BackgroundImage({ url, blur = 0, clearBlur = false }: Background
         height: '100%',
         objectFit: 'cover',
         zIndex: 0,
-        ...(hasBlur
-          ? {
-              filter: `blur(${clearBlur ? 0 : blur}px)`,
-              transform: 'scale(1.06)',
-              transformOrigin: 'center',
-              transition: `filter ${BLUR_FADE_MS}ms ease-in-out`,
-              willChange: 'filter'
-            }
-          : {})
+        ...blurStyle
       }}
     />
   )

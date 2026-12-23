@@ -53,6 +53,8 @@ model Themes {
   backgroundBlur              Int                        @default(0) // Desenfoque px del fondo imagen/video (0 = sin blur)
   backgroundBlurClearOnHide   Boolean                    @default(false) // Si true, el blur del fondo se anima a 0 mientras el texto está oculto en vivo
   backgroundVideoLoop         Boolean                    @default(true) // Si el fondo de video se repite al finalizar
+  backgroundVideoLoopStart    Float                      @default(0) // Segundo desde el que arranca cada repetición (la primera pasada siempre empieza en 0)
+  backgroundVideoLoopEnd      Float? // Segundo en el que se corta cada pasada del bucle (null = final del video)
   backgroundMediaId           Int? // ID del medio (imagen/video) usado como fondo
   backgroundMedia             Media?                     @relation(fields: [backgroundMediaId], references: [id])
   textStyle                   String // JSON con StyleSheet para el texto

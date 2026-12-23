@@ -60,6 +60,8 @@ model Themes {
   background                  String  // Color HEX, gradient CSS, o "media" si usa backgroundMedia
   backgroundBlur              Int     @default(0) // Desenfoque del fondo media (px, 0 = sin blur)
   backgroundVideoLoop         Boolean @default(true) // Repetición del video cuando el fondo es media tipo video
+  backgroundVideoLoopStart    Float   @default(0) // Segundo desde el que arranca cada repetición
+  backgroundVideoLoopEnd      Float?  // Segundo en el que se corta cada pasada (null = final del video)
   backgroundBlurClearOnHide   Boolean @default(false) // Quita el blur del fondo (con fundido) mientras el texto está oculto en vivo
   backgroundMediaId           Int?
   backgroundMedia             Media?  @relation(...)
@@ -75,6 +77,8 @@ model Themes {
 
 - `background` tiene 3 modos: color HEX directo, gradient CSS, o el string literal `"media"` que indica usar `backgroundMedia`.
 - `backgroundVideoLoop` controla si el video de fondo del tema se repite al terminar (`true`) o se reproduce solo una vez (`false`).
+- `backgroundVideoLoopStart`: segundo desde el que arranca cada repetición; la primera pasada siempre empieza en 0. Si supera la duración del video, se repite desde 0.
+- `backgroundVideoLoopEnd`: segundo en el que se corta cada pasada, también la primera; `null` = final del video.
 - `backgroundBlur` aplica desenfoque (blur) al fondo media (imagen/video) en px; `0` = sin blur. Solo aplica cuando `background === "media"`, no a colores/gradientes.
 - `backgroundBlurClearOnHide` (solo útil con `backgroundBlur > 0`): el renderizado en vivo anima el blur a `0` mientras `hideTextInLive` está activo y lo restaura al volver el texto.
 - `textStyle` es un JSON string con propiedades CSS para el texto.

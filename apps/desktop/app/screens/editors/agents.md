@@ -120,6 +120,7 @@ app/screens/editors/
   - Imagen (MediaPicker dialog)
   - Video (MediaPicker dialog)
   - Cuando el fondo es video seleccionado, permite alternar `Repetir` para decidir si el video de fondo hace loop o termina al finalizar.
+  - Con `Repetir` activo, `VideoLoopDialog` (`videoLoopDialog.tsx`) edita el rango del bucle con precisión de ms sobre una línea de tiempo y persiste `backgroundVideoLoopStart` / `backgroundVideoLoopEnd`.
   - Cuando el fondo es imagen o video, muestra control `Blur` (slider 0-24 px, `0` = sin desenfoque) que persiste `theme.backgroundBlur`; no aplica a colores/gradientes.
   - Junto al slider hay un switch "Quitar al ocultar texto" (`backgroundBlurClearOnHide`, deshabilitado si el blur es 0): en vivo, al ocultar el texto el fondo se muestra nítido con fundido y vuelve a desenfocarse al mostrarlo.
 - **Estilos de texto**: fontSize, fontFamily, fontWeight, color, textAlign, letterSpacing, lineHeight.

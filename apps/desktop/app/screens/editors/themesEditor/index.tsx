@@ -109,6 +109,8 @@ export default function ThemesEditor() {
       background: '',
       backgroundBlur: 0,
       backgroundVideoLoop: true,
+      backgroundVideoLoopStart: 0,
+      backgroundVideoLoopEnd: null,
       backgroundBlurClearOnHide: false,
       backgroundMediaId: null,
       previewImage: '',
@@ -223,6 +225,9 @@ export default function ThemesEditor() {
     (mediaId: number | null, media: any) => {
       setValue('backgroundMediaId', mediaId, { shouldDirty: true })
       setValue('backgroundMedia', media as any, { shouldDirty: true })
+      // El rango del bucle pertenece al video anterior
+      setValue('backgroundVideoLoopStart', 0, { shouldDirty: true })
+      setValue('backgroundVideoLoopEnd', null, { shouldDirty: true })
     },
     [setValue]
   )
@@ -650,6 +655,10 @@ export default function ThemesEditor() {
                 value={previewData.background}
                 backgroundBlur={watchedData.backgroundBlur ?? 0}
                 videoLoop={watchedData.backgroundVideoLoop}
+                videoLoopRange={{
+                  start: watchedData.backgroundVideoLoopStart,
+                  end: watchedData.backgroundVideoLoopEnd
+                }}
                 blurClearOnHide={watchedData.backgroundBlurClearOnHide ?? false}
                 onBlurClearOnHideChange={(value) =>
                   setValue('backgroundBlurClearOnHide', value, { shouldDirty: true })
@@ -662,6 +671,10 @@ export default function ThemesEditor() {
                     shouldDirty: true
                   })
                 }
+                onVideoLoopRangeChange={({ start, end }) => {
+                  setValue('backgroundVideoLoopStart', start, { shouldDirty: true })
+                  setValue('backgroundVideoLoopEnd', end, { shouldDirty: true })
+                }}
                 onMediaChange={handleMediaChange}
                 selectedMedia={previewData.backgroundMedia}
               />

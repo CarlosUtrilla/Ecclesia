@@ -1,16 +1,20 @@
-import { BLUR_FADE_MS } from './BackgroundImage'
+import { useState } from 'react'
+import { usesNativeLoop, useVideoLoop } from '../hooks/useVideoLoop'
 
 interface BackgroundVideoLiveProps {
   videoUrl: string
   fallbackUrl: string | null
   shouldLoop: boolean
+  /** Segundo desde el que arranca cada repetición; la primera pasada empieza en 0. */
+  loopStart?: number
+  /** Segundo en el que se corta cada pasada; `null` = final del video. */
+  loopEnd?: number | null
   onVideoLoaded: () => void
   onVideoError: () => void
   isVideoLoaded: boolean
   hasError: boolean
-  blur?: number
-  /** Anima el blur a 0 (fondo nítido) sin perder el valor configurado. */
-  clearBlur?: boolean
+  /** Ver `backgroundBlurStyle`. */
+  blurStyle?: React.CSSProperties
 }
 
 /**
@@ -27,14 +31,18 @@ export function BackgroundVideoLive({
   videoUrl,
   fallbackUrl,
   shouldLoop,
+  loopStart = 0,
+  loopEnd = null,
   onVideoLoaded,
   onVideoError,
   isVideoLoaded,
   hasError,
-  blur = 0,
-  clearBlur = false
+  blurStyle
 }: BackgroundVideoLiveProps) {
-  const hasBlur = blur > 0
+  const [video, setVideo] = useState<HTMLVideoElement | null>(null)
+  const loopRange = { start: loopStart, end: loopEnd }
+  useVideoLoop(video, shouldLoop, loopRange)
+
   const layerStyle: React.CSSProperties = {
     position: 'absolute',
     top: 0,
@@ -43,15 +51,7 @@ export function BackgroundVideoLive({
     height: '100%',
     objectFit: 'cover',
     zIndex: 0,
-    ...(hasBlur
-      ? {
-          filter: `blur(${clearBlur ? 0 : blur}px)`,
-          transform: 'scale(1.06)',
-          transformOrigin: 'center',
-          transition: `filter ${BLUR_FADE_MS}ms ease-in-out`,
-          willChange: 'filter'
-        }
-      : {})
+    ...blurStyle
   }
 
   return (
@@ -65,9 +65,10 @@ export function BackgroundVideoLive({
       {!hasError && (
         <video
           key={`video-${videoUrl}`}
+          ref={setVideo}
           src={videoUrl}
           autoPlay
-          loop={shouldLoop}
+          loop={shouldLoop && usesNativeLoop(loopRange)}
           muted
           playsInline
           onLoadedData={onVideoLoaded}

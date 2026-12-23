@@ -42,6 +42,8 @@ type ThemeArchivePayload = {
     background: string
     backgroundBlur: number
     backgroundVideoLoop: boolean
+    backgroundVideoLoopStart: number
+    backgroundVideoLoopEnd: number | null
     backgroundBlurClearOnHide: boolean
     textStyle: Record<string, unknown>
     animationSettings: string
@@ -79,6 +81,8 @@ export class ThemesService {
     background: string
     backgroundBlur: number
     backgroundVideoLoop: boolean
+    backgroundVideoLoopStart: number
+    backgroundVideoLoopEnd: number | null
     backgroundBlurClearOnHide: boolean
     textStyle: string
     animationSettings: string
@@ -101,6 +105,8 @@ export class ThemesService {
         background: theme.background,
         backgroundBlur: theme.backgroundBlur ?? 0,
         backgroundVideoLoop: theme.backgroundVideoLoop,
+        backgroundVideoLoopStart: theme.backgroundVideoLoopStart,
+        backgroundVideoLoopEnd: theme.backgroundVideoLoopEnd,
         backgroundBlurClearOnHide: theme.backgroundBlurClearOnHide ?? false,
         textStyle: this.parseTextStyle(theme.textStyle) as Record<string, unknown>,
         animationSettings: theme.animationSettings,
@@ -318,6 +324,8 @@ export class ThemesService {
       background: theme.background,
       backgroundBlur: theme.backgroundBlur ?? 0,
       backgroundVideoLoop: theme.backgroundVideoLoop,
+      backgroundVideoLoopStart: theme.backgroundVideoLoopStart,
+      backgroundVideoLoopEnd: theme.backgroundVideoLoopEnd,
       backgroundBlurClearOnHide: theme.backgroundBlurClearOnHide ?? false,
       textStyle: theme.textStyle,
       animationSettings: theme.animationSettings,
@@ -541,6 +549,8 @@ export class ThemesService {
             background: this.resolveBackground(payload.theme.background),
             backgroundBlur: payload.theme.backgroundBlur ?? 0,
             backgroundVideoLoop: payload.theme.backgroundVideoLoop ?? true,
+            backgroundVideoLoopStart: payload.theme.backgroundVideoLoopStart ?? 0,
+            backgroundVideoLoopEnd: payload.theme.backgroundVideoLoopEnd ?? null,
             backgroundBlurClearOnHide: payload.theme.backgroundBlurClearOnHide ?? false,
             backgroundMediaId: importedBackgroundMediaId,
             textStyle: JSON.stringify(payload.theme.textStyle ?? {}),

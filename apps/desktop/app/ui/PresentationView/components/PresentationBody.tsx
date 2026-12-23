@@ -9,6 +9,7 @@ import MediaRender from './MediaRender'
 import { BackgroundImage } from './BackgroundImage'
 import { BackgroundVideoLive } from './BackgroundVideoLive'
 import { PresentationFrame } from './PresentationFrame'
+import { backgroundBlurStyle } from '../utils/backgroundBlurStyle'
 import { type Variants } from 'framer-motion'
 
 type Props = {
@@ -128,15 +129,18 @@ function PresentationBodyComponent({
   autoSplitVerseText,
   showCopyright = true
 }: Props) {
-  const backgroundBlur = Number(theme?.backgroundBlur ?? 0)
   // Solo en vivo: con el texto oculto el fondo se anima a nítido y vuelve al mostrarlo.
   const clearBackgroundBlur = live && hideTextInLive && theme?.backgroundBlurClearOnHide === true
+  const blurStyle = backgroundBlurStyle(Number(theme?.backgroundBlur ?? 0), scaleFactor, {
+    live,
+    clear: clearBackgroundBlur
+  })
 
   const backgroundLayer = !isMediaItem ? (
     <>
       {backgroundType === 'image' && backgroundUrl ? (
         live ? (
-          <BackgroundImage url={backgroundUrl} blur={backgroundBlur} clearBlur={clearBackgroundBlur} />
+          <BackgroundImage url={backgroundUrl} blurStyle={blurStyle} />
         ) : (
           <img
             src={backgroundUrl}
@@ -150,13 +154,7 @@ function PresentationBodyComponent({
               height: '100%',
               objectFit: 'cover',
               zIndex: 0,
-              ...(backgroundBlur > 0
-                ? {
-                    filter: `blur(${backgroundBlur}px)`,
-                    transform: 'scale(1.06)',
-                    transformOrigin: 'center'
-                  }
-                : {})
+              ...blurStyle
             }}
           />
         )
@@ -168,12 +166,13 @@ function PresentationBodyComponent({
             videoUrl={backgroundUrl}
             fallbackUrl={fallbackUrl}
             shouldLoop={theme.backgroundVideoLoop !== false}
+            loopStart={theme.backgroundVideoLoopStart}
+            loopEnd={theme.backgroundVideoLoopEnd}
             isVideoLoaded={videoLoaded}
             hasError={videoError}
             onVideoLoaded={() => setVideoLoaded(true)}
             onVideoError={() => setVideoError(true)}
-            blur={backgroundBlur}
-            clearBlur={clearBackgroundBlur}
+            blurStyle={blurStyle}
           />
         ) : thumbnailUrl ? (
           <img
@@ -188,13 +187,7 @@ function PresentationBodyComponent({
               height: '100%',
               objectFit: 'cover',
               zIndex: 0,
-              ...(backgroundBlur > 0
-                ? {
-                    filter: `blur(${backgroundBlur}px)`,
-                    transform: 'scale(1.06)',
-                    transformOrigin: 'center'
-                  }
-                : {})
+              ...blurStyle
             }}
           />
         ) : null)}

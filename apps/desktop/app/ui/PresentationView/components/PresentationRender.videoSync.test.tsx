@@ -71,6 +71,8 @@ describe('PresentationRender video sync', () => {
           biblePresentationSettingsId: null,
           biblePresentationSettings: null,
           backgroundVideoLoop: false,
+          backgroundVideoLoopStart: 0,
+          backgroundVideoLoopEnd: null,
           backgroundBlurClearOnHide: false,
           createdAt: new Date(),
           updatedAt: new Date(),

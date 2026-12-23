@@ -6,12 +6,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/ui/dropdown-menu'
-import { ChevronDown, Palette, Image as ImageIcon, Video, Sparkles } from 'lucide-react'
+import { ChevronDown, Palette, Image as ImageIcon, Video, Scissors, Sparkles } from 'lucide-react'
 import { MediaPicker, Media, MediaType } from '@/screens/panels/library/media/exports'
 import { ColorPicker } from '@/ui/colorPicker'
 import { useMediaServer } from '@/contexts/MediaServerContext'
 import { Switch } from '@/ui/switch'
 import { Slider } from '@/ui/slider'
+import { usesNativeLoop, type VideoLoopRange } from '@/ui/PresentationView/hooks/useVideoLoop'
+import { formatLoopTime, VideoLoopDialog } from './videoLoopDialog'
 
 type BackgroundType = 'color' | 'gradient' | 'image' | 'video'
 
@@ -20,12 +22,14 @@ interface BackgroundSelectorProps {
   value: string
   backgroundBlur?: number
   videoLoop?: boolean
+  videoLoopRange?: VideoLoopRange
   blurClearOnHide?: boolean
   onBlurClearOnHideChange?: (value: boolean) => void
   onTypeChange: (type: BackgroundType) => void
   onValueChange: (value: string) => void
   onBlurChange?: (value: number) => void
   onVideoLoopChange?: (value: boolean) => void
+  onVideoLoopRangeChange?: (range: VideoLoopRange) => void
   onMediaChange?: (mediaId: number | null, media: Media | null) => void
   selectedMedia?: Media | null
 }
@@ -49,17 +53,20 @@ export default function BackgroundSelector({
   value,
   backgroundBlur = 0,
   videoLoop = true,
+  videoLoopRange = { start: 0, end: null },
   blurClearOnHide = false,
   onBlurClearOnHideChange,
   onTypeChange,
   onValueChange,
   onBlurChange,
   onVideoLoopChange,
+  onVideoLoopRangeChange,
   onMediaChange,
   selectedMedia
 }: BackgroundSelectorProps) {
   const { buildMediaUrl } = useMediaServer()
   const [isPickerOpen, setIsPickerOpen] = useState(false)
+  const [isLoopDialogOpen, setIsLoopDialogOpen] = useState(false)
   const [pickerType, setPickerType] = useState<MediaType | undefined>(undefined)
 
   const handleSelectMedia = async (media: Media) => {
@@ -193,6 +200,23 @@ export default function BackgroundSelector({
                   onCheckedChange={(checked) => onVideoLoopChange?.(checked)}
                   aria-label="Repetir video de fondo"
                 />
+                {videoLoop && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-6 gap-1.5 px-1.5 text-xs tabular-nums"
+                    onClick={() => setIsLoopDialogOpen(true)}
+                    aria-label="Editar bucle del video"
+                  >
+                    <Scissors className="h-3.5 w-3.5" />
+                    {usesNativeLoop(videoLoopRange)
+                      ? 'Editar bucle'
+                      : `${formatLoopTime(videoLoopRange.start)} – ${
+                          videoLoopRange.end === null ? 'fin' : formatLoopTime(videoLoopRange.end)
+                        }`}
+                  </Button>
+                )}
               </div>
             )}
           </div>
@@ -229,6 +253,16 @@ export default function BackgroundSelector({
           </div>
         )}
       </div>
+
+      {backgroundType === 'video' && selectedMedia && (
+        <VideoLoopDialog
+          open={isLoopDialogOpen}
+          onOpenChange={setIsLoopDialogOpen}
+          videoUrl={buildMediaUrl(selectedMedia.filePath)}
+          range={videoLoopRange}
+          onApply={(range) => onVideoLoopRangeChange?.(range)}
+        />
+      )}
 
       <MediaPicker
         open={isPickerOpen}

@@ -95,7 +95,7 @@ function ThemeLayer({ theme }: { theme: ThemeWithMedia }) {
       }}
     >
       {backgroundType === 'image' && backgroundUrl ? (
-        <BackgroundImage url={backgroundUrl} blur={0} />
+        <BackgroundImage url={backgroundUrl} />
       ) : null}
 
       {backgroundType === 'video' ? (
@@ -107,7 +107,6 @@ function ThemeLayer({ theme }: { theme: ThemeWithMedia }) {
           hasError={videoError}
           onVideoLoaded={() => setVideoLoaded(true)}
           onVideoError={() => setVideoError(true)}
-          blur={0}
         />
       ) : null}
 
