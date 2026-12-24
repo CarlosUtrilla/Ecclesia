@@ -33,9 +33,9 @@ así que necesita un contexto Chromium: de ahí la ventana.
 | `pptxRenderAPI.ts` | Lo que el preload expone a la ventana. |
 | `app/screens/pptx-render/index.tsx` | El lado renderer: carga la librería y pinta. |
 
-## Tres cosas que no se pueden simplificar
+## Cuatro cosas que no se pueden simplificar
 
-Las tres se descubrieron produciendo PNGs corruptos de forma silenciosa. Si
+Se descubrieron produciendo PNGs corruptos de forma silenciosa. Si
 alguien "limpia" el código y las quita, los fallos vuelven sin dar error.
 
 1. **`offscreen: true` es obligatorio.** Una ventana con `show: false` normal
@@ -54,6 +54,18 @@ alguien "limpia" el código y las quita, los fallos vuelven sin dar error.
    height:100vh`). Un `position:absolute` con `inset:0` dentro de un `#stage` de
    altura 0 lo recorta el `overflow:hidden` del body y no llega a pintarse, con
    lo que el sondeo agota el tiempo y volvemos al desfase.
+
+4. **El marcador tapa la diapositiva hasta que está completa.** Si se quita al
+   insertar la diapositiva, `settle('slide')` acepta un frame sin las imágenes,
+   que aún están cargando. Es una carrera: suele fallar solo la primera
+   diapositiva, o las que llevan imágenes pesadas.
+
+## Correcciones sobre la librería
+
+`fixPictureEffects()` (en `app/screens/pptx-render/index.tsx`) corrige el DOM ya
+pintado: el degradado del reflejo, que la librería aplica al revés, y el relleno
+de las imágenes con forma, que asomaba por las esquinas. La 1.4.0 conserva el
+fallo del reflejo; al actualizarla, comprobar si sigue haciendo falta.
 
 ## Integración con el renderer
 

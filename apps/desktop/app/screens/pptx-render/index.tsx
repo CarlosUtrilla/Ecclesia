@@ -23,6 +23,8 @@ type SlideHandle = ReturnType<typeof renderSlide>
  */
 async function settleMedia(root: HTMLElement): Promise<void> {
   const images = Array.from(root.querySelectorAll('img'))
+  // Sin esto Chromium puede componer un frame con la imagen aún sin decodificar.
+  for (const img of images) img.decoding = 'sync'
   await Promise.all(
     images.map(
       (img) =>
@@ -58,6 +60,37 @@ async function settleMedia(root: HTMLElement): Promise<void> {
   for (const video of videos) {
     if (video.readyState < 2 && !video.poster) video.style.visibility = 'hidden'
   }
+}
+
+/** Corrige dos efectos que `@aiden0z/pptx-renderer` pinta mal (también en la 1.4.0). */
+function fixPictureEffects(root: HTMLElement): void {
+  // La máscara del reflejo se voltea con él: si va hacia abajo, el reflejo
+  // aparece separado de la imagen y con el degradado al revés.
+  root.querySelectorAll<HTMLElement>('[style*="box-reflect"]').forEach((el) => {
+    const reflect = el.style.getPropertyValue('-webkit-box-reflect')
+    el.style.setProperty(
+      '-webkit-box-reflect',
+      reflect.replace(/linear-gradient\((?:to bottom, ?)?(?!to )/, 'linear-gradient(to top, ')
+    )
+  })
+
+  // El relleno de una imagen con forma va en su caja rectangular y asoma por
+  // las esquinas: se pasa al SVG, con la misma forma que recorta la imagen.
+  root.querySelectorAll('clipPath[id^="picture-clip-"] > path').forEach((shape) => {
+    const svg = shape.closest('svg')
+    const box = svg?.parentElement
+    if (!svg || !box?.style.backgroundColor) return
+    const fill = shape.cloneNode() as SVGPathElement
+    fill.setAttribute('fill', box.style.backgroundColor)
+    svg.insertBefore(fill, svg.querySelector('g'))
+    box.style.backgroundColor = ''
+  })
+}
+
+function createMarker(): HTMLDivElement {
+  const marker = document.createElement('div')
+  marker.style.cssText = `width:100vw;height:100vh;background:${PPTX_MARKER_CSS_COLOR}`
+  return marker
 }
 
 const nextPaint = () =>
@@ -122,9 +155,7 @@ export default function PptxRenderHost() {
       if (!stage) return
       // Bloque con tamaño real: un absolute dentro de un `#stage` de altura 0
       // lo recorta el `overflow: hidden` del body y el marcador no llega a pintarse.
-      const marker = document.createElement('div')
-      marker.style.cssText = `width:100vw;height:100vh;background:${PPTX_MARKER_CSS_COLOR}`
-      stage.appendChild(marker)
+      stage.appendChild(createMarker())
       await nextPaint()
       api.sendMarkered()
     })
@@ -141,11 +172,20 @@ export default function PptxRenderHost() {
           onNodeError: (nodeId, error) => nodeErrors.push(`${nodeId}: ${error}`)
         })
         handleRef.current = handle
-        stage.appendChild(handle.element)
+        // El marcador tapa la diapositiva hasta que esté completa: el proceso
+        // principal captura en cuanto deja de verlo, aunque falten imágenes.
+        const cover = createMarker()
+        cover.style.position = 'fixed'
+        cover.style.inset = '0'
+        cover.style.zIndex = '2147483647'
+        stage.append(cover, handle.element)
 
         await handle.ready
+        fixPictureEffects(stage)
         await settleMedia(stage)
         if (document.fonts?.ready) await document.fonts.ready
+        await nextPaint()
+        cover.remove()
         await nextPaint()
 
         api.sendRendered({ index, nodeErrors })
