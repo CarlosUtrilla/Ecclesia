@@ -95,7 +95,11 @@ export interface OplogConfig {
    * un equipo sin actualizar siga escribiéndolo, cada pull lo trae y lo une al v2.
    */
   lastLegacyGeneration?: number | null
+  /** Campos que esta versión de la app ya sabía aplicar, por entidad (`recoverNewFields`). */
+  knownFields?: KnownFields | null
 }
+
+export type KnownFields = Partial<Record<EntityType, string[]>>
 
 export interface SyncCycleResult {
   pulled: number

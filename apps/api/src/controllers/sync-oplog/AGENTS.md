@@ -154,6 +154,20 @@ Todos los archivos del módulo oplog usan este logger además de `electron-log` 
    la misma política (intervalo mínimo de 2 min y diferido mientras se proyecta)
 6. En startup, ejecuta ciclo completo inmediato
 
+## Campos nuevos y equipos atrasados
+
+El replay descarta los campos que la versión instalada no conoce (`filterFields`) y da el op
+por aplicado. Al actualizar, `init()` llama a `recoverNewFields()`: compara los campos actuales
+con `OplogConfig.knownFields` y recupera los nuevos del oplog local, sin importar cuántas
+versiones se saltó el equipo.
+
+- Usa el **último op que traía cada campo**, no el último op del registro: un equipo atrasado
+  pudo editarlo después sin conocer el campo.
+- Entidad nueva completa: se reaplican todos sus ops.
+- Sin `knownFields` (primera vez), un campo cuenta como nuevo si algún op antiguo no lo trae.
+- No genera ops ni toca `updatedAt`. Si hay errores no guarda `knownFields` y reintenta en el
+  siguiente arranque.
+
 ## Gotcha: settings (`Setting`) no pasan por el middleware
 
 El middleware (`registerOplogMiddleware`) es una extensión `query.$allModels`, así que **solo

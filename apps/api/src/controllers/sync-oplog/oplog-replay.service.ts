@@ -1,6 +1,6 @@
 import { getPrisma, runWithoutOplogTracking } from '../../prisma'
 import { getPrismaModelFields } from './oplog-utils'
-import type { OplogEvent, EntityType, BlobOperation } from './oplog.types'
+import type { OplogEvent, EntityType, BlobOperation, KnownFields } from './oplog.types'
 import { ENTITY_TYPE_TO_PRISMA_MODEL } from './oplog.types'
 import { oplogLogInfo, oplogLogWarn, oplogLogError } from './oplog-logger'
 import { oplogBlobService } from './oplog-blob.service'
@@ -116,6 +116,98 @@ export class OplogReplayService {
       oplogLogInfo(`[Replay] applyEvents complete: ${result.applied} applied, ${result.skipped} skipped, ${result.errors.length} errors, ${result.blobOps.length} blobOps`)
       return result
     })
+  }
+
+  /** Campos que la versión instalada sabe aplicar, por entidad. */
+  getKnownFields(): KnownFields {
+    const known: KnownFields = {}
+    for (const [entityType, modelName] of Object.entries(ENTITY_TYPE_TO_PRISMA_MODEL)) {
+      const fields = [...getPrismaModelFields(modelName)].sort()
+      if (fields.length > 0) known[entityType as EntityType] = fields
+    }
+    return known
+  }
+
+  /**
+   * Una versión vieja descarta los campos (y entidades) que no conoce, pero da el op por
+   * aplicado. Tras actualizar, los recupera del oplog, que los conserva completos.
+   *
+   * Por cada campo usa el último op que lo traía, no el último op: un equipo atrasado
+   * puede haber editado después el registro sin conocer el campo.
+   */
+  async recoverNewFields(
+    ops: OplogEvent[],
+    previous: KnownFields | null | undefined,
+  ): Promise<{ entityTypes: EntityType[]; recovered: number; errors: string[] }> {
+    const entityTypes: EntityType[] = []
+    const errors: string[] = []
+    let recovered = 0
+
+    for (const [entityType, fields] of Object.entries(this.getKnownFields()) as [EntityType, string[]][]) {
+      // `setting` solo sincroniza key/value y su identidad no es el id.
+      if (entityType === 'setting') continue
+      const entityOps = ops.filter((op) => op.entityType === entityType)
+      if (entityOps.length === 0) continue
+
+      const before = previous?.[entityType]
+      if (previous && !before) {
+        const result = await this.applyEvents(entityOps)
+        recovered += result.applied
+        errors.push(...result.errors)
+        entityTypes.push(entityType)
+        continue
+      }
+
+      // Sin registro previo (primera vez con este código), un campo se añadió después
+      // si algún op antiguo de la entidad no lo trae.
+      const newFields = fields.filter((field) =>
+        before
+          ? !before.includes(field)
+          : entityOps.some((op) => op.op === 'upsert' && op.data && !(field in op.data)),
+      )
+      if (newFields.length === 0) continue
+
+      const latest = new Map<string, Record<string, unknown>>()
+      for (const op of entityOps) {
+        if (op.op === 'delete') {
+          latest.delete(op.entityId)
+          continue
+        }
+        const values = latest.get(op.entityId) ?? {}
+        for (const field of newFields) {
+          if (op.data && field in op.data) values[field] = op.data[field]
+        }
+        latest.set(op.entityId, values)
+      }
+
+      const modelName = ENTITY_TYPE_TO_PRISMA_MODEL[entityType]
+      const delegate = (getPrisma() as any)[modelName.charAt(0).toLowerCase() + modelName.slice(1)]
+      const rows: Record<string, unknown>[] = await delegate.findMany()
+      let changed = false
+
+      await runWithoutOplogTracking(async () => {
+        for (const row of rows) {
+          const patch = Object.fromEntries(
+            Object.entries(latest.get(String(row.id)) ?? {}).filter(
+              ([field, value]) => JSON.stringify(value) !== JSON.stringify(row[field]),
+            ),
+          )
+          if (Object.keys(patch).length === 0) continue
+          try {
+            // Conservar updatedAt: recuperar un campo no es una edición del usuario.
+            const keepDate = 'updatedAt' in row ? { updatedAt: row.updatedAt } : {}
+            await delegate.update({ where: { id: row.id }, data: { ...keepDate, ...patch } })
+            recovered++
+            changed = true
+          } catch (err: any) {
+            errors.push(`${entityType}:${row.id} — ${err?.message ?? err}`)
+          }
+        }
+      })
+      if (changed) entityTypes.push(entityType)
+    }
+
+    return { entityTypes, recovered, errors }
   }
 
   private async applySingleEvent(

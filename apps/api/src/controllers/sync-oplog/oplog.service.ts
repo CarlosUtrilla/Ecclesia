@@ -264,6 +264,7 @@ export class OplogService {
           if (savedConfig) {
             this.config = { ...this.config, ...savedConfig }
           }
+          await this.recoverNewFields(ops)
 
           // Antes se copiaban TODOS los ops a pendingEvents en cada arranque, así
           // que `push()` siempre creía tener trabajo: serializaba el doc entero
@@ -438,6 +439,27 @@ export class OplogService {
     oplogLogInfo(`[OplogInit] Final state: localDoc=${!!this.localDoc}, ops=${this.localDoc?.ops?.length ?? 0}, pendingEvents=${this.pendingEvents.length}`)
     await oplogStateService.writeConfig(this.config)
     oplogLogInfo('[OplogInit] init() complete')
+  }
+
+  /** Tras actualizar la app, recupera lo que la versión anterior descartó al sincronizar. */
+  private async recoverNewFields(ops: OplogEvent[]): Promise<void> {
+    try {
+      const known = oplogReplayService.getKnownFields()
+      if (JSON.stringify(known) === JSON.stringify(this.config!.knownFields)) return
+
+      const { entityTypes, recovered, errors } = await oplogReplayService.recoverNewFields(ops, this.config!.knownFields)
+      emitInvalidateKeys(entityTypes.flatMap((type) => (ENTITY_TYPE_TO_QUERY_KEY[type] ?? []).map((key) => [key])))
+      oplogLogInfo(`[OplogInit] Campos nuevos tras actualizar: ${recovered} registros recuperados`)
+      if (errors.length > 0) {
+        // Sin guardar `knownFields` se reintenta en el siguiente arranque.
+        oplogLogWarn(`[OplogInit] ${errors.length} errores al recuperar campos nuevos`, errors.slice(0, 20))
+        return
+      }
+      this.config!.knownFields = known
+      await oplogStateService.writeConfig(this.config!)
+    } catch (err: any) {
+      oplogLogWarn(`[OplogInit] No se pudieron recuperar campos nuevos: ${err.message}`)
+    }
   }
 
   private async backfillChecksums(): Promise<void> {
