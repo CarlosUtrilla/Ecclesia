@@ -4,6 +4,9 @@ directories:
   buildResources: build
 files:
   - '**/*'
+  # Solo viajan los de `extraResources`. Debe ir antes del bloque `from/to`:
+  # electron-builder ignora las exclusiones que van después.
+  - '!resources/dictionaries/**'
   - from: 'node_modules/.prisma'
     to: 'node_modules/.prisma'
   - '!**/.vscode/*'
@@ -30,9 +33,10 @@ extraResources:
   - from: resources/dictionaries
     to: dictionaries
     filter:
-      - '**/*.lexi'
-      - '**/*.dcti'
-      - '**/*.dctx'
+      # Lista cerrada: otros diccionarios de la carpeta no se distribuyen.
+      # `*` en lugar de la ñ, que puede venir en dos codificaciones Unicode.
+      - 'Diccionario Strong en Espa*ol.lexi'
+      - 'Multilexico Strong-Chavez-Tuggy-Vine-Swanson.lexi'
 asarUnpack:
   - resources/**
   - node_modules/.prisma/**
