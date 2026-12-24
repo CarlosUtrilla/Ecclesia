@@ -7,6 +7,8 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   root: resolve(__dirname, 'app'),
+  // Caché propia: si comparte `.vite` con `pnpm dev`, le borra las dependencias en caliente (504).
+  cacheDir: resolve(__dirname, 'node_modules/.vite-lab'),
   server: {
     port: 5199,
     fs: { allow: ['../..'] }
